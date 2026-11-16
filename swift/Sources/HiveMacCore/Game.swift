@@ -514,6 +514,15 @@ public final class Game {
         if !walkPath(path) { return false }
         run(Sprinkler.startLocationSteps(field: f.name, location: f.sprinklerLocation,
                                          distance: f.sprinklerDistance, speed: speed.current()), [:])
+        // Pine Tree: the corner landing is always just outside the field (the log showed a refusal on 30 of 33 trips), so
+        // take 2 tiles into the field, sideways away from the wall, before the first sprinkler.
+        if f.name.lowercased() == "pine tree", s.sprinklerType.lowercased() != "none" {
+            let loc = f.sprinklerLocation.lowercased()
+            if let key = loc.contains("left") ? "d" : loc.contains("right") ? "a" : nil {
+                status("traveling", "\(f.name): 2 steps into the field before the sprinkler")
+                run([.walk([key], tiles: 2.0)], [:])
+            }
+        }
         run(Sprinkler.placementSteps(type: s.sprinklerType, location: f.sprinklerLocation,
                                      slotKey: s.sprinklerSlotKey, speed: speed.current()), [:])
         if !confirmSprinkler(f) { return false }
@@ -547,7 +556,7 @@ public final class Game {
             let loc = f.sprinklerLocation.lowercased()
             let inwardH: String? = loc.contains("left") ? "d" : loc.contains("right") ? "a" : nil
             let inwardV: String? = loc.contains("upper") ? "s" : loc.contains("lower") ? "w" : nil
-            let order = [inwardH, inwardV].compactMap { $0 }
+            let order = (f.name.lowercased() == "pine tree" ? [inwardV, inwardH] : [inwardH, inwardV]).compactMap { $0 }   // pine tree already took its 2 sideways steps
             if let key = order.isEmpty ? "s" : order[(attempt - 1) % order.count] as String? {
                 run([.walk([key], tiles: 2.0)], [:])
             }

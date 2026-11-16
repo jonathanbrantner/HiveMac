@@ -3,6 +3,15 @@
 ## Status (2026-11-15)
 Fields work. Everything else is untested in the real game: bug runs, collecting things, planters, run modes, quests, memory match, balloon blessing and every cannon route except Pine Tree.
 
+## Known issues (2026-11-16)
+Log review of the overnight run (2026-11-15 9:56 PM to 2026-11-16 7:12 AM, 33 Pine Tree cycles, no crash, no disconnect, honey +543 billion in 8 h 16 min):
+1. **Sprinkler refused on the first try in about 30 of 33 cycles** (and on the second). It needed 2 steps toward the middle (right, then down). 2 cycles still failed after that and redid the trip from a reset. Change made, not tested: Pine Tree now takes 2 tiles into the field (right for a left corner) before the first sprinkler, and the retry steps down first. If it is still refused, make the step longer. The "sprinkler placed after N steps" line is logged in only 9 of those cycles, cause not checked.
+2. **Walk back misses the hive prompt in 33 of 33 cycles** ("hive prompt not seen yet, stepping along the hives"). The scan always finds it but it costs about 1 minute per cycle. The return route stops in the wrong spot, fix the distance.
+3. **Cannon not found 8 times** in the run. Each was recovered by a reset (about 40 s), two needed two resets. Cause (timing or frame rate) still unknown.
+4. **Roblox idle disconnect (error 278)** twice on 2026-11-15 morning (3:16 AM and about 8:30 AM), before the sleep blocker. The macro looped through "menu not open" and "cannon not found" until it gave up. No disconnects since the sleep blocker. HiveMac does not notice a disconnect screen, it should stop at once or reconnect (see TODO item 3).
+5. **Earlier tests were bad**: 12 route test failures ("could not reach the hive") and 9 wealth clock failures ("no prompt at the wealth clock spot"). Wealth clock only works through the walking fallback.
+6. Still open from before: Pine Tree walk drift into the cactus and gate, Bamboo, Blue Flower and the other 9 cannon fields, bear +4, hive slot changes with each Roblox rejoin.
+
 ## Next (written 2026-11-07, in the order to do it)
 1. **Live test the new things**, with the stop key ready, then send `hivemac.log` and the newest `snapshots/`:
    Quests mode (Black Bear first, then the other four givers), Booster mode, memory match (16 and 20 tiles),

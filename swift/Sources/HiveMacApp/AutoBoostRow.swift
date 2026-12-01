@@ -11,7 +11,7 @@ struct AutoBoostRow: View {
             Text(title).font(Theme.caption).foregroundStyle(Theme.dust)
             Picker("", selection: value) {
                 ForEach(slots, id: \.self) { Text($0 == 0 ? "None" : "Slot \($0)").tag($0) }
-            }.frame(width: 84).disabled(model.running)
+            }.labelsHidden().frame(width: 84).disabled(model.running)
         }
     }
 

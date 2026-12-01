@@ -23,12 +23,12 @@ enum Theme {
     static let grain = dynamic(dark: 0x3A352E, light: 0xD8D2C6)     // hairlines
 
     static let honey = Color(nsColor: ns(0xF2B134))                  // fills, same in both modes
-    static let honeyText = dynamic(dark: 0xF2B134, light: 0x946200)  // accent text and icons, readable on light
+    static let honeyText = dynamic(dark: 0xF2B134, light: 0x7F5300)  // accent text and icons, readable on light
     static let onHoney = Color(nsColor: ns(0x1A1300))                // text on a honey fill
 
     static let wax = dynamic(dark: 0xEFE9DC, light: 0x211D17)        // primary text
     static let resin = dynamic(dark: 0xB3AA99, light: 0x5E5648)      // secondary text
-    static let dust = dynamic(dark: 0x857D6E, light: 0x7A7263)       // muted text
+    static let dust = dynamic(dark: 0x9A927F, light: 0x6B6355)       // muted text
 
     static let leaf = dynamic(dark: 0x7DBB6A, light: 0x3F7D2C)       // ok
     static let ember = dynamic(dark: 0xE5604D, light: 0xBF3A28)      // problem

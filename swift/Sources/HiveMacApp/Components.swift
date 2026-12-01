@@ -60,8 +60,9 @@ struct SectionTitle: View {
 
 extension View {
     /// Text field styled like the rest of the controls.
-    func fieldStyle(width: CGFloat) -> some View {
+    func fieldStyle(width: CGFloat, label: String = "") -> some View {
         self.textFieldStyle(.plain)
+            .accessibilityLabel(label)
             .font(Theme.figure)
             .foregroundStyle(Theme.wax)
             .multilineTextAlignment(.trailing)

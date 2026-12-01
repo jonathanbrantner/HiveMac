@@ -54,14 +54,14 @@ struct SettingsView: View {
                     Choice(options: [("blue", "Blue"), ("red", "Red"), ("white", "White"), ("mixed", "Mixed")],
                            selection: $model.hive.color, width: 120)
                 }
-                SettingRow(label: "Backpack percent") { TextField("", value: $model.hive.backpackPercent, format: .number).fieldStyle(width: 64) }
+                SettingRow(label: "Backpack percent") { TextField("", value: $model.hive.backpackPercent, format: .number).fieldStyle(width: 64, label: "Backpack percent") }
 
                 SectionTitle("Every field")
-                SettingRow(label: "Minutes") { TextField("", value: num("fields.minutes", 10), format: .number).fieldStyle(width: 64) }
+                SettingRow(label: "Minutes") { TextField("", value: num("fields.minutes", 10), format: .number).fieldStyle(width: 64, label: "Minutes") }
                 SettingRow(label: "Pattern size") {
                     Choice(options: [("xs", "Tiny"), ("s", "Small"), ("m", "Medium"), ("l", "Large"), ("xl", "Huge")], selection: str("fields.size", "m"), width: 120)
                 }
-                SettingRow(label: "Pattern repeats") { TextField("", value: int("fields.width", 4), format: .number).fieldStyle(width: 64) }
+                SettingRow(label: "Pattern repeats") { TextField("", value: int("fields.width", 4), format: .number).fieldStyle(width: 64, label: "Pattern repeats") }
                 SettingRow(label: "Back to hive") {
                     Choice(options: [("walk", "Walk back"), ("reset", "Respawn")], selection: str("fields.return", "walk"), width: 120)
                 }
@@ -72,9 +72,9 @@ struct SettingsView: View {
                 }.padding(.top, Theme.s2)
 
                 SectionTitle("Walking")
-                SettingRow(label: "Walk speed, no buffs") { TextField("", value: num("game.walk_speed", 28), format: .number).fieldStyle(width: 64) }
+                SettingRow(label: "Walk speed, no buffs") { TextField("", value: num("game.walk_speed", 28), format: .number).fieldStyle(width: 64, label: "Walk speed, no buffs") }
                 SettingRow(label: "Follow speed buffs") { Toggle("Read haste, bear morph, oil from the buff bar (like Natro)", isOn: flag("game.haste_compensation", true)).toggleStyle(.checkbox) }
-                SettingRow(label: "Bear morph adds") { TextField("", value: num("game.bear_morph_bonus", 4), format: .number).fieldStyle(width: 64) }
+                SettingRow(label: "Bear morph adds") { TextField("", value: num("game.bear_morph_bonus", 4), format: .number).fieldStyle(width: 64, label: "Bear morph adds") }
                 SettingRow(label: "Default travel") {
                     Choice(options: [("walk", "Walk"), ("cannon", "Cannon")], selection: str("game.travel", "walk"), width: 120)
                 }
@@ -108,7 +108,7 @@ struct SettingsView: View {
                 .padding(.top, Theme.s6)
             HStack {
                 Button("Save") { model.set("game.saved", Date().timeIntervalSince1970); model.saveSettings(); savedAt = Date() }
-                    .buttonStyle(HoneyButtonStyle())
+                    .buttonStyle(QuietButtonStyle())
                 if let savedAt, Date().timeIntervalSince(savedAt) < 3 {
                     Text("Saved").font(Theme.caption).foregroundStyle(Theme.leaf)
                 }

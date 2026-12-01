@@ -13,7 +13,7 @@ struct RobloxSection: View {
                     HexDot(color: model.live.windowFound ? Theme.leaf : Theme.ember)
                     Text(model.live.windowText).font(Theme.body).foregroundStyle(Theme.wax)
                     Spacer()
-                    Button("Detect Roblox") { model.detectRoblox() }.buttonStyle(HoneyButtonStyle())
+                    Button("Detect Roblox") { model.detectRoblox() }.buttonStyle(QuietButtonStyle())
                 }
                 .frame(minHeight: Theme.rowHeight)
                 Text("Open Roblox, stand in your hive, press Detect.")

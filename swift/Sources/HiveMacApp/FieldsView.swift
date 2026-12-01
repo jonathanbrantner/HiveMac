@@ -62,6 +62,10 @@ struct FieldsView: View {
                         })
                         .background(reorder.dragging == key ? Theme.plank.opacity(0.9) : Color.clear)
                         .offset(y: reorder.offset(for: key))
+                        .contextMenu {
+                            Button("Move up") { reorder.step(key, by: -1) }
+                            Button("Move down") { reorder.step(key, by: 1) }
+                        }
                         .zIndex(reorder.dragging == key ? 1 : 0)
                         .shadow(color: .black.opacity(reorder.dragging == key ? 0.35 : 0), radius: 8, y: 2)
                     }

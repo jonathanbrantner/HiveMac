@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- UI: muted and accent text colours now reach 4.5:1 contrast; Start is the only filled button (Detect Roblox and Save are quiet); rows can be moved with Move up and Move down (right-click a row); the gear and remove buttons have 24 pt hit areas; number fields and icon buttons have names for VoiceOver.
 - **Status: fields work. Everything else is untested** (bug runs, collecting things, planters, run modes, quests, memory match, balloon blessing, all cannon routes except Pine Tree).
 - The tool is swung by clicking about 4 times a second during a gather (a held button counts as one click on macOS Roblox). HiveMac keeps the Mac and display awake while a run is going. The cannon prompt is found by picture first, like Natro. The gather stall guard and the learned walk speed are removed.
 - Cannon routes now follow Natro more closely: speed is settings times buffs only, the cannon scan holds Right for 20 s with 10 tries, and every cannon route has a quick second jump.

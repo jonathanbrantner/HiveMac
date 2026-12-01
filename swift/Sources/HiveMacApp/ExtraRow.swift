@@ -27,7 +27,7 @@ struct ExtraRow: View {
                     }
                 }.buttonStyle(.plain)
                 Spacer()
-                Button(action: remove) { Image(systemName: "minus.circle") }.buttonStyle(.plain).foregroundStyle(Theme.ember).help("Remove this step")
+                Button(action: remove) { Image(systemName: "minus.circle").frame(width: 24, height: 24).contentShape(Rectangle()) }.accessibilityLabel("Remove this step").buttonStyle(.plain).foregroundStyle(Theme.ember).help("Remove this step")
             }
             .frame(height: Theme.rowHeight)
             if open {

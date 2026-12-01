@@ -35,11 +35,12 @@ struct FieldRow: View {
                     }
                     .buttonStyle(.plain).help("Show every option for this field")
                 }
-                TextField("", value: $field.minutes, format: .number).fieldStyle(width: 56)
-                TextField("", value: $field.backpackPercent, format: .number).fieldStyle(width: 56)
+                TextField("", value: $field.minutes, format: .number).fieldStyle(width: 56, label: "Minutes")
+                TextField("", value: $field.backpackPercent, format: .number).fieldStyle(width: 56, label: "Backpack percent")
                 Choice(options: Patterns.names.map { ($0, Self.pretty($0)) }, selection: $field.pattern, width: 140)
                 Spacer(minLength: 0)
-                Button(action: remove) { Image(systemName: "minus.circle") }
+                Button(action: remove) { Image(systemName: "minus.circle").frame(width: 24, height: 24).contentShape(Rectangle()) }
+                    .accessibilityLabel("Remove this field")
                     .buttonStyle(.plain).foregroundStyle(Theme.ember).help("Remove this field")
             }
             .frame(height: Theme.rowHeight + 4)
@@ -86,7 +87,7 @@ struct FieldRow: View {
 
     private var more: some View {
         VStack(alignment: .leading, spacing: 0) {
-            setting("Use this field") { Toggle("", isOn: $field.enabled).toggleStyle(.checkbox).labelsHidden() }
+            setting("Use this field") { Toggle("", isOn: $field.enabled).toggleStyle(.checkbox) }
             setting("Pattern size") {
                 Choice(options: [("xs", "Tiny"), ("s", "Small"), ("m", "Medium"), ("l", "Large"), ("xl", "Huge")], selection: sizeBinding, width: 120)
             }
@@ -101,11 +102,11 @@ struct FieldRow: View {
             .buttonStyle(.plain).padding(.vertical, Theme.s2)
 
             if showMore {
-                setting("Sprinkler distance") { TextField("", value: $field.sprinklerDistance, format: .number).fieldStyle(width: 56) }
-                setting("Pattern repeats") { TextField("", value: $field.width, format: .number).fieldStyle(width: 56) }
-                setting("Shift lock") { Toggle("", isOn: $field.shiftLock).toggleStyle(.checkbox).labelsHidden() }
-                setting("Mirror forward and back") { Toggle("", isOn: $field.invertFB).toggleStyle(.checkbox).labelsHidden() }
-                setting("Mirror left and right") { Toggle("", isOn: $field.invertLR).toggleStyle(.checkbox).labelsHidden() }
+                setting("Sprinkler distance") { TextField("", value: $field.sprinklerDistance, format: .number).fieldStyle(width: 56, label: "Sprinkler distance") }
+                setting("Pattern repeats") { TextField("", value: $field.width, format: .number).fieldStyle(width: 56, label: "Pattern repeats") }
+                setting("Shift lock") { Toggle("", isOn: $field.shiftLock).toggleStyle(.checkbox) }
+                setting("Mirror forward and back") { Toggle("", isOn: $field.invertFB).toggleStyle(.checkbox) }
+                setting("Mirror left and right") { Toggle("", isOn: $field.invertLR).toggleStyle(.checkbox) }
                 Button("Reset to Natro's values") {
                     var d = FieldConfig(name: field.name)
                     d.enabled = field.enabled; d.minutes = field.minutes; d.backpackPercent = field.backpackPercent

@@ -78,7 +78,9 @@ struct HeaderView: View {
             Button { showApp = true } label: {
                 Image(systemName: "gearshape").font(.system(size: 15))
                     .foregroundStyle(model.permissions.allGranted ? Theme.resin : Theme.ember)
+                    .frame(width: 24, height: 24).contentShape(Rectangle())
             }
+            .accessibilityLabel("App settings")
             .buttonStyle(.plain).help(model.permissions.allGranted ? "App settings" : "App settings: a permission is missing").padding(.leading, Theme.s2)
         }
         .sheet(isPresented: $showApp) { AppSettingsView() }

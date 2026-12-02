@@ -5,6 +5,9 @@ import HiveMacCore
 enum Tab: String, CaseIterable, Identifiable {
     case fields = "Fields", settings = "Settings", log = "Log"
     var id: String { rawValue }
+
+    /// The tabs to show. The Log tab only exists while "Keep a log" is on.
+    static func visible(logEnabled: Bool) -> [Tab] { logEnabled ? allCases : allCases.filter { $0 != .log } }
 }
 
 struct MainView: View {
@@ -17,7 +20,7 @@ struct MainView: View {
             HeaderView()
             StatusPanel()
             ControlsView().padding(.horizontal, Theme.s6).padding(.top, Theme.s2).padding(.bottom, Theme.s3)
-            TabBar(tab: $model.tab)
+            TabBar(tab: $model.tab, tabs: Tab.visible(logEnabled: model.logEnabled))
             Group {
                 switch model.tab {
                 case .fields: FieldsView()
@@ -32,6 +35,7 @@ struct MainView: View {
         .tint(Theme.honey)
         .onAppear {
             model.refreshLive()
+            if model.tab == .log && !model.logEnabled { model.tab = .settings }
         }
     }
 }
@@ -188,12 +192,13 @@ extension MainView {
 /// Underlined tabs, centered over a single divider. The selected tab has a honey underline.
 struct TabBar: View {
     @Binding var tab: Tab
+    var tabs: [Tab] = Tab.allCases
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var underline
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: Theme.s6) {
-                ForEach(Tab.allCases) { t in
+                ForEach(tabs) { t in
                     Button { if reduceMotion { tab = t } else { withAnimation(.easeOut(duration: 0.2)) { tab = t } } } label: {
                         Text(t.rawValue).font(Theme.bodyStrong)
                             .foregroundStyle(tab == t ? Theme.wax : Theme.resin)

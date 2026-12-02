@@ -14,9 +14,9 @@ extension AppModel {
         server.status = { [weak self] in
             guard let self else { return [:] }
             return ["state": self.state.label, "detail": self.detail, "field": self.currentField, "backpack": self.backpack as Any? ?? NSNull(), "barText": self.barTextSeen ?? "",
-                    "cycles": self.stats.cycles, "converts": self.stats.converts, "deaths": self.stats.deaths, "paused": self.paused, "running": self.running]
+                    "cycles": self.stats.cycles, "converts": self.stats.converts, "deaths": self.stats.deaths, "paused": self.paused, "running": self.running, "logging": self.logEnabled]
         }
-        server.logLines = { [weak self] n in Array((self?.log ?? []).suffix(n)) }
+        server.logLines = { [weak self] n in guard let self, self.logEnabled else { return [] }; return Array(self.log.suffix(n)) }
         server.action = { [weak self] a in
             switch a { case "start": self?.start(); case "pause": self?.pause(); case "resume": self?.resume(); default: self?.stop("remote API") }
         }

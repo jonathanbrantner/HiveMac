@@ -191,6 +191,7 @@ final class AppModel: ObservableObject {
             append("Logging turned off")
             set(LogPolicy.enabledKey, false)
             try? logFile?.close(); logFile = nil
+            if tab == .log { tab = .settings }       // the Log tab is hidden while logging is off
         }
     }
 

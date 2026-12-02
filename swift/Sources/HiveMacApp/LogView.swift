@@ -2,6 +2,7 @@ import SwiftUI
 import AppKit
 
 /// What the macro did, newest at the bottom. One slim line on top holds the totals and the two actions.
+/// The tab only exists while "Keep a log" is on, so this view never shows a logging-off state.
 struct LogView: View {
     @EnvironmentObject var model: AppModel
 
@@ -23,17 +24,6 @@ struct LogView: View {
             }
             .padding(.horizontal, Theme.s6).padding(.vertical, Theme.s2)
             Divider().overlay(Theme.grain)
-            if !model.logEnabled {
-                HStack(spacing: Theme.s3) {
-                    Text("Logging is off").font(Theme.bodyStrong).foregroundStyle(Theme.wax)
-                    Text("New lines are not kept.").font(Theme.caption).foregroundStyle(Theme.dust)
-                    Spacer(minLength: Theme.s2)
-                    Button("Turn on logging") { model.setLogging(true) }.buttonStyle(QuietButtonStyle())
-                }
-                .padding(.horizontal, Theme.s6).padding(.vertical, Theme.s2)
-                .accessibilityElement(children: .contain)
-                Divider().overlay(Theme.grain)
-            }
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: Theme.s1) {
@@ -44,7 +34,7 @@ struct LogView: View {
                     .padding(.horizontal, Theme.s6).padding(.vertical, Theme.s3)
                 }
                 .overlay {
-                    if model.log.isEmpty && model.logEnabled {
+                    if model.log.isEmpty {
                         VStack(spacing: Theme.s2) {
                             Text("Nothing logged yet").font(Theme.serif(17)).foregroundStyle(Theme.wax)
                             Text("Press Start and each step the macro takes shows up here.").font(Theme.caption).foregroundStyle(Theme.dust)

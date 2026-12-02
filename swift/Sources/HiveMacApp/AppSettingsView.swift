@@ -73,6 +73,10 @@ struct AppPane: View {
                 Choice(options: [("keep20", "Newest 20"), ("all", "Keep all"), ("off", "Off")],
                        selection: Binding(get: { _ = model.settingsVersion; return model.store.string("app.snapshots", model.store.bool("app.auto_snapshots", true) ? "keep20" : "off") }, set: { model.set("app.snapshots", $0) }), width: 140)
             }
+            SettingRow(label: "Snapshot") {
+                Button("Save snapshot") { model.saveSnapshot() }.buttonStyle(QuietButtonStyle())
+                    .help("Save the Roblox window, readings and settings in one folder")
+            }
             SettingRow(label: "Data folder") {
                 Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([model.dirs.data]) }.buttonStyle(QuietButtonStyle())
             }

@@ -2,22 +2,8 @@ import SwiftUI
 import HiveMacCore
 import HiveMacPlatform
 
-/// Calibrate: find the Roblox window and show what HiveMac reads from it right now.
-struct CalibratePane: View {
-    @EnvironmentObject var model: AppModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            RobloxSection()
-            SettingCell(label: "Roblox window") {
-                Choice(options: [("windowed", "Windowed"), ("fullscreen", "Full screen")], selection: model.strBinding("game.window_mode", "windowed"), width: 112)
-            }
-            .padding(.top, Theme.s2)
-        }
-    }
-}
-
-/// Detect Roblox on one line; what it reads from the window in a second line and a fold for the bar picture.
+/// The Roblox group of the App pane: Detect Roblox on one line, what it reads from the window in a second line,
+/// the window mode, and a fold for the bar picture.
 struct RobloxSection: View {
     @EnvironmentObject var model: AppModel
     @State private var showBar = ProcessInfo.processInfo.environment["HIVEMAC_OPEN"] != nil
@@ -27,8 +13,10 @@ struct RobloxSection: View {
             SectionTitle("Roblox")
             HStack(spacing: Theme.s3) {
                 HexDot(color: model.live.windowFound ? Theme.leaf : Theme.ember)
-                Text(model.live.windowText).font(Theme.body).foregroundStyle(Theme.wax)
+                Text(model.live.windowText).font(Theme.body).foregroundStyle(Theme.wax).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: Theme.s2)
+                Choice(options: [("windowed", "Windowed"), ("fullscreen", "Full screen")], selection: model.strBinding("game.window_mode", "windowed"), width: 112)
+                    .accessibilityLabel("Roblox window mode").help("Is Roblox in a window or full screen?")
                 Button("Detect Roblox") { model.detectRoblox() }.buttonStyle(QuietButtonStyle())
                     .help("Open Roblox, stand in your hive, then press Detect")
             }
@@ -50,6 +38,8 @@ struct RobloxSection: View {
                     }
                 }
                 .padding(.vertical, Theme.s1)
+            }
+            if model.live.calibrated {
                 if let data = model.live.barPNG, let img = NSImage(data: data) {
                     Fold(title: "What it reads from the bar", tint: Theme.resin, isOpen: $showBar) {
                         VStack(alignment: .leading, spacing: Theme.s1) {

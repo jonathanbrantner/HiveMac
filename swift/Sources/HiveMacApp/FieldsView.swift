@@ -7,7 +7,6 @@ struct FieldsView: View {
     @State private var confirmDelete = false
     @State private var nameDraft = ""
     @StateObject private var reorder = Reorder()
-    @State private var showBoosts = ProcessInfo.processInfo.environment["HIVEMAC_OPEN"] != nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -41,8 +40,8 @@ struct FieldsView: View {
                 Button("Cancel", role: .cancel) {}
             }
 
-            Fold(title: "Run mode" + boostSummary, isOpen: $showBoosts) { ModeRow().padding(.leading, 14) }
-                .padding(.horizontal, Theme.s6).padding(.top, Theme.s2)
+            ModeRow()
+                .padding(.horizontal, Theme.s6).padding(.top, Theme.s3)
 
             if model.profile.isSpecialMode {
                 Text("When there is nothing else to do").font(Theme.caption).foregroundStyle(Theme.dust)
@@ -120,13 +119,6 @@ extension FieldsView {
         let extra = steps.reduce(0) { $0 + $1.estimatedMinutes }
         if steps.isEmpty { return text(fields) }
         return "about \(text(fields + extra)): \(text(fields)) in fields, up to \(text(extra)) in \(steps.count) step\(steps.count == 1 ? "" : "s")"
-    }
-    var boostSummary: String {
-        switch model.profile.mode {
-        case "booster": return ": booster mode"
-        case "quests": return ": \(model.profile.questGiver)"
-        default: return model.profile.autoBoost.enabled ? ": auto boost" : ""
-        }
     }
     func begin() { nameDraft = model.profile.name; renaming = true }
     func nextName() -> String { "Run \(model.runs.count + 1)" }

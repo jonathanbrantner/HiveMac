@@ -49,33 +49,38 @@ struct ModeRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.s2) {
             HStack(spacing: Theme.s3) {
-                Text("Mode").font(Theme.body).foregroundStyle(Theme.resin).frame(width: 80, alignment: .leading)
+                Text("Run mode").font(Theme.body).foregroundStyle(Theme.resin)
                 Choice(options: [("none", "None"), ("booster", "Booster mode"), ("quests", "Quests")],
-                       selection: modeBinding, width: 150).disabled(model.running)
-            }
-            switch model.profile.mode {
-            case "booster":
-                HStack(spacing: Theme.s4) {
+                       selection: modeBinding, width: 130).disabled(model.running)
+                switch model.profile.mode {
+                case "booster":
                     ForEach(Booster.allCases, id: \.rawValue) { b in
                         Toggle(b.title, isOn: isOn(b)).toggleStyle(.checkbox).font(Theme.body).disabled(model.running)
                     }
-                    Spacer()
-                }
-                modeOptions
-            case "quests":
-                HStack(spacing: Theme.s3) {
-                    Text("Quest giver").font(Theme.body).foregroundStyle(Theme.resin).frame(width: 80, alignment: .leading)
-                    Choice(options: QuestGivers.all.map { ($0, $0.capitalized) }, selection: $model.profile.questGiver, width: 150)
-                        .disabled(model.running)
+                case "quests":
+                    Choice(options: QuestGivers.all.map { ($0, $0.capitalized) }, selection: $model.profile.questGiver, width: 130)
+                        .disabled(model.running).accessibilityLabel("Quest giver")
                     Text(timerText(model.profile.questGiver)).font(Theme.caption).foregroundStyle(Theme.dust)
-                    Spacer()
+                default:
+                    AutoBoostRow(part: .toggle)
+                    blessingToggle
                 }
-                modeOptions
-            default:
-                AutoBoostRow()
-                blessingToggle
+                Spacer(minLength: 0)
+            }
+            if model.profile.mode != "none" || model.profile.autoBoost.enabled {
+              HStack(spacing: Theme.s4) {
+                if model.profile.mode == "none" {
+                    if model.profile.autoBoost.enabled { AutoBoostRow(part: .slots) }
+                } else {
+                    Toggle("Wealth clock", isOn: $model.profile.modeClock).toggleStyle(.checkbox).font(Theme.body).disabled(model.running)
+                    blessingToggle
+                }
+                Spacer(minLength: 0)
+              }
             }
         }
+        .padding(Theme.s3)
+        .background(RoundedRectangle(cornerRadius: Theme.controlRadius).fill(Theme.plank.opacity(0.5)))
         .confirmationDialog("Switch to \(pending == "quests" ? "Quests" : "Booster mode")?", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } })) {
             Button("Switch", role: .destructive) { if let p = pending { model.profile.enterMode(p) }; pending = nil }
             Button("Cancel", role: .cancel) { pending = nil }
@@ -83,20 +88,12 @@ struct ModeRow: View {
     }
 
     private var blessingToggle: some View {
-        HStack(spacing: Theme.s4) {
+        HStack(spacing: Theme.s2) {
             Toggle("Keep balloon blessing", isOn: $model.profile.keepBlessing).toggleStyle(.checkbox).font(Theme.body)
                 .disabled(model.running || !hasBlessingPicture)
             if !hasBlessingPicture {
                 Text("Take the Balloon blessing picture in Settings first").font(Theme.caption).foregroundStyle(Theme.dust)
             }
-            Spacer()
-        }
-    }
-
-    private var modeOptions: some View {
-        VStack(alignment: .leading, spacing: Theme.s2) {
-            Toggle("Wealth clock", isOn: $model.profile.modeClock).toggleStyle(.checkbox).font(Theme.body).disabled(model.running)
-            blessingToggle
         }
     }
 }

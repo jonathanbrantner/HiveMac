@@ -126,7 +126,7 @@ HiveMac will not install it by itself; the first release made with `release.sh` 
 ## Quick start
 
 1. Open Roblox and stand in your hive.
-2. **Calibrate** tab: press **Detect Roblox**.
+2. **Settings** tab, **App** pane: press **Detect Roblox**.
 3. **Macro** tab: hive colour, walk speed without buffs, travel, sprinkler and hotbar. Press Save.
 4. **Fields** tab: choose your hive slot (1 to 6) and the fields, then press **Start**.
 
@@ -134,7 +134,7 @@ HiveMac will not install it by itself; the first release made with `release.sh` 
 
 | Problem | Try this |
 |---|---|
-| "Roblox was not found" | Open Roblox first, then press Detect Roblox. Check the window or full screen choice in the Settings tab. |
+| "Roblox was not found" | Open Roblox first, then press Detect Roblox. Check the window or full screen choice in Settings, App, next to Detect Roblox. |
 | Start does nothing or stops at once | Turn on Screen Recording and Accessibility for HiveMac in System Settings, then reopen the app. |
 | The character walks the wrong way | Check your hive slot on the Fields tab, and your walk speed without buffs in the Settings tab. |
 | Resets fail or loop | Stand in your hive, press Detect Roblox again, and see More in Settings for the optional pictures. |

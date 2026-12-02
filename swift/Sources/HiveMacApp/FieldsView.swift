@@ -50,6 +50,7 @@ struct FieldsView: View {
             HStack(spacing: Theme.s2) {
                 Color.clear.frame(width: 24, height: 1)
                 Text("Field").frame(width: 100, alignment: .leading)
+                Color.clear.frame(width: 32, height: 1)
                 Text("Minutes").frame(width: 56, alignment: .leading).help("The most time to spend here")
                 Text("Stop at %").frame(width: 56, alignment: .leading).help("Leave the field when the backpack is this full")
                 Text("Pattern").frame(width: 140, alignment: .leading)

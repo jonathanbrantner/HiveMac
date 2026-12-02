@@ -192,3 +192,24 @@ struct PaneBar: View {
         }
     }
 }
+
+
+/// A small on/off switch for a row, with a 24 pt tall hit area and a name for VoiceOver.
+struct FieldSwitch: View {
+    @Binding var isOn: Bool
+    var label = "Use this field"
+    var body: some View {
+        Button { isOn.toggle() } label: {
+            ZStack(alignment: isOn ? .trailing : .leading) {
+                Capsule().fill(isOn ? Theme.honey : Theme.plank)
+                Capsule().strokeBorder(isOn ? Theme.honey : Theme.edge, lineWidth: 1)
+                Circle().fill(isOn ? Theme.onHoney : Theme.resin).frame(width: 10, height: 10).padding(.horizontal, 3)
+            }
+            .frame(width: 28, height: 16)
+            .frame(width: 32, height: 24).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label).accessibilityValue(isOn ? "on" : "off").accessibilityAddTraits(.isToggle)
+        .help(isOn ? "In this run. Click to leave it out." : "Left out of this run. Click to use it.")
+    }
+}

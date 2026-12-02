@@ -57,6 +57,12 @@ struct FieldsView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    if model.profile.orderKeys.isEmpty && !model.profile.isSpecialMode {
+                        VStack(spacing: Theme.s2) {
+                            Text("No fields in this run").font(Theme.serif(17)).foregroundStyle(Theme.wax)
+                            Text("Press Add to pick the first field to gather.").font(Theme.caption).foregroundStyle(Theme.dust)
+                        }.frame(maxWidth: .infinity).padding(.vertical, Theme.s6 * 2)
+                    }
                     ForEach(model.profile.isSpecialMode ? Array(model.profile.orderKeys.filter { $0.hasPrefix("f:") }.prefix(1)) : model.profile.orderKeys, id: \.self) { key in
                         VStack(spacing: 0) {
                             rowView(key)
@@ -81,12 +87,14 @@ struct FieldsView: View {
             }
             .environmentObject(reorder)
 
-            HStack {
+            Divider().overlay(Theme.grain)
+            HStack(spacing: Theme.s4) {
                 if !model.profile.isSpecialMode { AddButton() }
                 Spacer()
-                Text("Round: \(roundMinutes)").font(Theme.caption).foregroundStyle(Theme.dust)
+                Text("Round").font(Theme.caption).foregroundStyle(Theme.dust)
+                Text(roundMinutes).font(Theme.caption).foregroundStyle(Theme.resin).lineLimit(2).multilineTextAlignment(.trailing)
             }
-            .padding(Theme.s4)
+            .padding(.horizontal, Theme.s6).padding(.vertical, Theme.s3)
         }
         .onChange(of: model.profile) { _, _ in model.saveProfile() }
         .onAppear { reorder.move = { k, t in model.profile.move(k, before: t) }; reorder.keys = { model.profile.orderKeys } }

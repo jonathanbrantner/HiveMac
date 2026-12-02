@@ -39,6 +39,7 @@ struct FieldRow: View {
                 TextField("", value: $field.backpackPercent, format: .number).fieldStyle(width: 56, label: "Backpack percent")
                 Choice(options: Patterns.names.map { ($0, Self.pretty($0)) }, selection: $field.pattern, width: 140)
                 Spacer(minLength: 0)
+                if !field.enabled { Text("Off").font(Theme.caption).foregroundStyle(Theme.dust) }
                 Button(action: remove) { Image(systemName: "minus.circle").frame(width: 24, height: 24).contentShape(Rectangle()) }
                     .accessibilityLabel("Remove this field")
                     .buttonStyle(.plain).foregroundStyle(Theme.ember).help("Remove this field")
@@ -47,6 +48,7 @@ struct FieldRow: View {
 
             if open { more.padding(.leading, 34).padding(.bottom, Theme.s3) }
         }
+        .background(RoundedRectangle(cornerRadius: Theme.controlRadius).fill(Theme.plank.opacity(open ? 0.45 : 0)).padding(.horizontal, -Theme.s2))
     }
 
     /// Picking another field keeps this row's minutes and stop percent and takes that field's own pattern defaults.
@@ -133,11 +135,16 @@ struct FieldRow: View {
                         ForEach(row, id: \.self) { spot in
                             let chosen = field.sprinklerLocation == spot
                             Button { field.sprinklerLocation = spot } label: {
-                                ZStack {
-                                    RoundedRectangle(cornerRadius: 4).fill(chosen ? Theme.honeyText : Theme.plank)
-                                    if spot == bestSpot { Image(systemName: "star.fill").font(.system(size: 10)).foregroundStyle(chosen ? Theme.shed : Theme.honeyText) }
-                                }
-                                .frame(width: 28, height: 24).contentShape(Rectangle())
+                                RoundedRectangle(cornerRadius: 4).fill(chosen ? Theme.honeyText : Theme.plank)
+                                    .frame(width: 28, height: 24)
+                                    .overlay {
+                                        // Resizable so the drawn star, not the font's line box, is what gets centred.
+                                        if spot == bestSpot {
+                                            Image(systemName: "star.fill").resizable().scaledToFit().frame(width: 10, height: 10)
+                                                .foregroundStyle(chosen ? Theme.shed : Theme.honeyText)
+                                        }
+                                    }
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain).accessibilityLabel("Sprinkler " + spot).help(spot.capitalized + (spot == bestSpot ? " (best for this field)" : ""))
                         }

@@ -101,7 +101,7 @@ final class AppModel: ObservableObject {
     @Published var settingsVersion = 0
     /// Which tab and which Settings pane are showing. The gear sets both to land on Settings, App.
     @Published var tab: Tab = Tab(rawValue: (ProcessInfo.processInfo.environment["HIVEMAC_TAB"] ?? "").capitalized) ?? .fields
-    @Published var settingsPane: SettingsPane = SettingsPane(rawValue: (ProcessInfo.processInfo.environment["HIVEMAC_PANE"] ?? "").capitalized) ?? .run
+    @Published var settingsPane: SettingsPane = SettingsPane(rawValue: (ProcessInfo.processInfo.environment["HIVEMAC_PANE"] ?? "").capitalized.replacingOccurrences(of: "Calibrate", with: "App")) ?? .run
 
     // MARK: Engine
     let dirs: AppDirs

@@ -4,15 +4,18 @@ import Combine
 import HiveMacCore
 import HiveMacPlatform
 
-/// The app itself (the gear opens this pane): permissions, stop key, phone remote, updates, log, snapshots, data folder.
-/// The macro's own settings are in the other panes.
+/// Setup and the app itself (the gear opens this pane). Four plain groups, top to bottom: Roblox (find the window, what it reads,
+/// window mode), Permissions, General (stop key, phone remote, updates), Log and files. The macro's own settings are in the other panes.
 struct AppPane: View {
     @EnvironmentObject var model: AppModel
     /// The status was only read at launch and on Start, so it could show an old answer. Look again while this is on screen.
     private let tick = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
+    @State private var permsOpen = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            RobloxSection()
+
             HStack(alignment: .lastTextBaseline) {
                 SectionTitle("Permissions")
                 Spacer()
@@ -27,14 +30,22 @@ struct AppPane: View {
                 .help("Check again, or reset and ask again when a permission shows as on but does nothing. Then quit and reopen HiveMac.")
                 .accessibilityLabel("Permission tools")
             }
-            PermissionRow(title: "Screen Recording", ok: model.permissions.screenRecording,
-                          why: "Lets HiveMac read the backpack and health bars.", pane: .screenRecording)
-            PermissionRow(title: "Accessibility", ok: model.permissions.accessibility,
-                          why: "Lets HiveMac press keys.", pane: .accessibility)
-            PermissionRow(title: "Input Monitoring", ok: Permissions.inputMonitoring,
-                          why: "Only for recording walks. Playing a run does not need it.", pane: .inputMonitoring)
-            if !model.permissions.allGranted {
-                Text("After turning one on, quit and reopen HiveMac.").font(Theme.caption).foregroundStyle(Theme.dust)
+            // Folded while everything is on; open and red the moment one is missing.
+            Fold(title: model.permissions.allGranted ? "Screen Recording, Accessibility, Input Monitoring" : "A permission is off",
+                 tint: model.permissions.allGranted ? Theme.wax : Theme.ember,
+                 summary: model.permissions.allGranted ? "All on" : "",
+                 isOpen: Binding(get: { permsOpen || !model.permissions.allGranted }, set: { permsOpen = $0 })) {
+                VStack(alignment: .leading, spacing: 0) {
+                    PermissionRow(title: "Screen Recording", ok: model.permissions.screenRecording,
+                                  why: "Lets HiveMac read the backpack and health bars.", pane: .screenRecording)
+                    PermissionRow(title: "Accessibility", ok: model.permissions.accessibility,
+                                  why: "Lets HiveMac press keys.", pane: .accessibility)
+                    PermissionRow(title: "Input Monitoring", ok: Permissions.inputMonitoring,
+                                  why: "Only for recording walks. Playing a run does not need it.", pane: .inputMonitoring)
+                    if !model.permissions.allGranted {
+                        Text("After turning one on, quit and reopen HiveMac.").font(Theme.caption).foregroundStyle(Theme.dust)
+                    }
+                }
             }
             if let msg = model.stopKeyMessage { Text(msg).font(Theme.caption).foregroundStyle(Theme.ember) }
 
@@ -68,16 +79,16 @@ struct AppPane: View {
                 }
             }
             .help("Off: nothing new is recorded in the Log tab or the log file. Lines already kept stay.")
-            SettingRow(label: "Auto snapshots") {
-                Choice(options: [("keep20", "Newest 20"), ("all", "Keep all"), ("off", "Off")],
-                       selection: Binding(get: { _ = model.settingsVersion; return model.store.string("app.snapshots", model.store.bool("app.auto_snapshots", true) ? "keep20" : "off") }, set: { model.set("app.snapshots", $0) }), width: 140)
-            }
-            SettingRow(label: "Snapshot") {
-                Button("Save snapshot") { model.saveSnapshot() }.buttonStyle(QuietButtonStyle())
-                    .help("Save the Roblox window, readings and settings in one folder")
-            }
-            SettingRow(label: "Data folder") {
-                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([model.dirs.data]) }.buttonStyle(QuietButtonStyle())
+            SettingRow(label: "Snapshots") {
+                Flow(spacing: Theme.s3) {
+                    Choice(options: [("keep20", "Newest 20"), ("all", "Keep all"), ("off", "Off")],
+                           selection: Binding(get: { _ = model.settingsVersion; return model.store.string("app.snapshots", model.store.bool("app.auto_snapshots", true) ? "keep20" : "off") }, set: { model.set("app.snapshots", $0) }), width: 128)
+                        .accessibilityLabel("Automatic snapshots").help("How many automatic snapshots to keep")
+                    Button("Save snapshot") { model.saveSnapshot() }.buttonStyle(QuietButtonStyle())
+                        .help("Save the Roblox window, readings and settings in one folder")
+                    Button("Show data folder") { NSWorkspace.shared.activateFileViewerSelecting([model.dirs.data]) }.buttonStyle(QuietButtonStyle())
+                        .help("Show the HiveMac data folder in Finder")
+                }
             }
         }
         .onAppear { model.refreshPermissions() }

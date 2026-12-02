@@ -164,7 +164,7 @@ struct Flow: Layout {
 
 /// The panes of the Settings tab.
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case run = "Run", hotbar = "Hotbar", calibrate = "Calibrate", app = "App", danger = "Danger"
+    case run = "Run", hotbar = "Hotbar", app = "App", danger = "Danger"
     var id: String { rawValue }
 }
 

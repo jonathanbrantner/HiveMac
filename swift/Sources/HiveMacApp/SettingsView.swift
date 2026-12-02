@@ -2,8 +2,8 @@ import SwiftUI
 import AppKit
 import HiveMacCore
 
-/// Every setting in one place, in five panes: Run (what each run does), Hotbar, Calibrate (finding Roblox),
-/// App (the Mac app itself) and Danger (walks and pictures that ship ready). Settings save as they change.
+/// Every setting in one place, in four panes: Run (what each run does), Hotbar, App (finding Roblox, permissions,
+/// stop key, phone remote, updates, log and files) and Danger (walks and pictures that ship ready). Settings save as they change.
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     @State private var savedAt: Date?
@@ -26,7 +26,6 @@ struct SettingsView: View {
                     switch model.settingsPane {
                     case .run: RunPane()
                     case .hotbar: HotbarPane()
-                    case .calibrate: CalibratePane()
                     case .app: AppPane()
                     case .danger: DangerPane()
                     }

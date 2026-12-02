@@ -10,7 +10,7 @@ stay on each, and press Start. About 30 MB of memory, no Python, no extra instal
 
 <p align="center">
   <img src="docs/images/fields.png" width="360" alt="Fields tab: your run, one row per field">
-  <img src="docs/images/macro.png" width="360" alt="Macro tab: hive, walking, sprinkler and hotbar">
+  <img src="docs/images/macro.png" width="360" alt="Settings tab: hive, walking, sprinkler and hotbar">
 </p>
 
 > **Beta.** Status, plainly:
@@ -51,7 +51,7 @@ in a run and HiveMac keeps their timers, but the macro does not carry them out y
 ## Requirements
 
 - macOS 14 or newer. Built and tested on Apple Silicon. Building from source needs Xcode 15 or newer.
-- Roblox open, in a window or full screen (choose in the Macro tab). Camera mode Classic, movement
+- Roblox open, in a window or full screen (choose in the Settings tab, App pane). Camera mode Classic, movement
   mode Keyboard, low graphics set by hand, performance stats and micro profiler off, camera not
   inverted, English. Display colour profile sRGB, because the backpack reading expects it.
 - In the game: the Red Cannon and the Glider (Mountain Top Shop, the upgrade of the Parachute) if you
@@ -126,17 +126,17 @@ HiveMac will not install it by itself; the first release made with `release.sh` 
 ## Quick start
 
 1. Open Roblox and stand in your hive.
-2. **Calibrate** tab: press **Detect Roblox**.
-3. **Macro** tab: hive colour, walk speed without buffs, travel, sprinkler and hotbar. Press Save.
+2. **Settings** tab, **App** pane: press **Detect Roblox**.
+3. **Settings** tab, **Run** and **Hotbar** panes: hive colour, walk speed without buffs, travel, sprinkler and hotbar. Press Save.
 4. **Fields** tab: choose your hive slot (1 to 6) and the fields, then press **Start**.
 
 ## If something goes wrong
 
 | Problem | Try this |
 |---|---|
-| "Roblox was not found" | Open Roblox first, then press Detect Roblox. Check the window or full screen choice in the Settings tab. |
+| "Roblox was not found" | Open Roblox first, then press Detect Roblox. Check the window or full screen choice in Settings, App, next to Detect Roblox. |
 | Start does nothing or stops at once | Turn on Screen Recording and Accessibility for HiveMac in System Settings, then reopen the app. |
-| The character walks the wrong way | Check your hive slot on the Fields tab, and your walk speed without buffs in the Settings tab. |
+| The character walks the wrong way | Check your hive slot on the Fields tab, and your walk speed without buffs in the Settings tab, Run pane. |
 | Resets fail or loop | Stand in your hive, press Detect Roblox again, and see More in Settings for the optional pictures. |
 | Cannon travel fails | You need the Red Cannon and the Glider unlocked. Switch Default travel back to Walk to test. |
 

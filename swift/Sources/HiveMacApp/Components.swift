@@ -31,6 +31,22 @@ struct QuietButtonStyle: ButtonStyle {
     }
 }
 
+/// A small square icon button for toolbars: a raised plank, 28 pt, same outline as the other controls.
+struct IconButtonStyle: ButtonStyle {
+    var tint: Color = Theme.wax
+    @Environment(\.isEnabled) private var enabled
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(tint)
+            .frame(width: 28, height: 28)
+            .background(RoundedRectangle(cornerRadius: Theme.controlRadius).fill(Theme.plank.opacity(configuration.isPressed ? 0.7 : 1)))
+            .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).stroke(Theme.edge, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.controlRadius))
+            .opacity(enabled ? 1 : 0.4)
+    }
+}
+
 /// A key as it is drawn on the keyboard, for the stop key.
 /// A label and its control on one aligned row.
 struct SettingRow<Content: View>: View {

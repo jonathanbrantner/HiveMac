@@ -17,8 +17,9 @@ struct AllFieldsButton: View {
     }
 
     var body: some View {
-        Button("All") { open.toggle() }
-            .buttonStyle(QuietButtonStyle()).help("Set every field at once")
+        Button { open.toggle() } label: { Image(systemName: "slider.horizontal.3") }
+            .buttonStyle(IconButtonStyle()).help("Set every field at once")
+            .accessibilityLabel("Set every field at once")
             .popover(isPresented: $open, arrowEdge: .bottom) {
                 VStack(alignment: .leading, spacing: Theme.s2) {
                     row("Minutes") { TextField("", value: num("fields.minutes", 10), format: .number).fieldStyle(width: 64, label: "Minutes") }

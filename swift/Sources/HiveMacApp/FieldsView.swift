@@ -19,10 +19,15 @@ struct FieldsView: View {
                     Button("Rename") { begin() }
                     Divider()
                     Button("Delete this run") { confirmDelete = true }.disabled(!model.canDeleteRun)
-                } label: { Text("Manage") }
-                .menuStyle(.button).buttonStyle(QuietButtonStyle()).fixedSize().disabled(model.running)
-                Spacer()
-                if !model.profile.isSpecialMode { Button("Collapse") { model.collapseTick += 1 }.buttonStyle(QuietButtonStyle()).help("Fold every step shut") }
+                } label: { Image(systemName: "ellipsis") }
+                .menuStyle(.button).menuIndicator(.hidden).buttonStyle(IconButtonStyle()).fixedSize().disabled(model.running)
+                .help("Manage runs: new, duplicate, rename, delete").accessibilityLabel("Manage runs")
+                Spacer(minLength: Theme.s3)
+                HiveSlotPicker()
+                if !model.profile.isSpecialMode {
+                    Button { model.collapseTick += 1 } label: { Image(systemName: "rectangle.compress.vertical") }
+                        .buttonStyle(IconButtonStyle()).help("Fold every step shut").accessibilityLabel("Fold every step shut")
+                }
                 AllFieldsButton().disabled(model.running)
             }
             .padding(.horizontal, Theme.s6).padding(.top, Theme.s4)
@@ -36,8 +41,6 @@ struct FieldsView: View {
                 Button("Cancel", role: .cancel) {}
             }
 
-            HiveSlotPicker()
-                .padding(.horizontal, Theme.s6).padding(.top, Theme.s3)
             Fold(title: "Run mode" + boostSummary, isOpen: $showBoosts) { ModeRow().padding(.leading, 14) }
                 .padding(.horizontal, Theme.s6).padding(.top, Theme.s2)
 

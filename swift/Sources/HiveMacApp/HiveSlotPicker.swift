@@ -10,24 +10,28 @@ struct HiveSlotPicker: View {
 
     var body: some View {
         HStack(spacing: Theme.s2) {
-            Text("My hive").font(Theme.body).foregroundStyle(Theme.resin)
-                .help("Slot 1 is the hive on the right, next to the ramp. The numbers go up toward the left.")
-            ForEach(1...6, id: \.self) { n in
-                Button { model.set("game.hive_slot", n) } label: {
-                    Text("\(n)")
-                        .font(Theme.bodyStrong).monospacedDigit()
-                        .frame(width: 32, height: 28)
-                        .foregroundStyle(slot == n ? Theme.onHoney : Theme.wax)
-                        .background(RoundedRectangle(cornerRadius: Theme.controlRadius)
-                            .fill(slot == n ? Theme.honey : Theme.plank))
-                        .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius)
-                            .stroke(slot == n ? Color.clear : Theme.edge, lineWidth: 1))
+            Text("Hive").font(Theme.caption).foregroundStyle(Theme.resin)
+            HStack(spacing: 2) {
+                ForEach(1...6, id: \.self) { n in
+                    Button { model.set("game.hive_slot", n) } label: {
+                        Text("\(n)")
+                            .font(Theme.bodyStrong).monospacedDigit()
+                            .frame(width: 26, height: 24)
+                            .foregroundStyle(slot == n ? Theme.onHoney : Theme.wax)
+                            .background(RoundedRectangle(cornerRadius: 6).fill(slot == n ? Theme.honey : Color.clear))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Hive slot \(n)")
+                    .accessibilityAddTraits(slot == n ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .disabled(model.running)
-                .accessibilityLabel("Hive slot \(n)")
             }
-            Spacer()
+            .padding(2)
+            .background(RoundedRectangle(cornerRadius: Theme.controlRadius).fill(Theme.plank))
+            .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).stroke(Theme.edge, lineWidth: 1))
+            .disabled(model.running)
+            .opacity(model.running ? 0.5 : 1)
         }
+        .help("Your hive in the lobby. Slot 1 is the hive on the right, next to the ramp. The numbers go up toward the left.")
     }
 }

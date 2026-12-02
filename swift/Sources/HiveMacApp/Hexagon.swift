@@ -22,9 +22,9 @@ struct HiveMark: View {
     var body: some View {
         let cell = size * 0.5
         ZStack {
-            Hexagon().fill(Color(red: 1.00, green: 0.80, blue: 0.25)).frame(width: cell, height: cell).offset(x: -cell * 0.45, y: -cell * 0.38)
-            Hexagon().fill(Color(red: 0.98, green: 0.62, blue: 0.14)).frame(width: cell, height: cell).offset(x: cell * 0.45, y: -cell * 0.38)
-            Hexagon().fill(Color(red: 0.92, green: 0.48, blue: 0.10)).frame(width: cell, height: cell).offset(x: 0, y: cell * 0.42)
+            Hexagon().fill(Theme.hiveMark1).frame(width: cell, height: cell).offset(x: -cell * 0.45, y: -cell * 0.38)
+            Hexagon().fill(Theme.hiveMark2).frame(width: cell, height: cell).offset(x: cell * 0.45, y: -cell * 0.38)
+            Hexagon().fill(Theme.hiveMark3).frame(width: cell, height: cell).offset(x: 0, y: cell * 0.42)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)

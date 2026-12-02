@@ -36,9 +36,7 @@ struct WindowChrome: NSViewRepresentable {
             w.title = "HiveMac"
             w.styleMask.insert(.fullSizeContentView)
             w.isMovableByWindowBackground = true
-            w.backgroundColor = NSColor(name: nil) { a in a.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-                ? NSColor(srgbRed: 0x1A / 255, green: 0x18 / 255, blue: 0x15 / 255, alpha: 1)
-                : NSColor(srgbRed: 0xF3 / 255, green: 0xF1 / 255, blue: 0xEC / 255, alpha: 1) }
+            w.backgroundColor = Theme.shedNS
         }
         return v
     }

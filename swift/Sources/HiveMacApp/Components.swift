@@ -59,7 +59,7 @@ struct SettingRow<Content: View>: View {
                 Text(label).font(Theme.body).foregroundStyle(Theme.wax)
                 if let hint { Text(hint).font(Theme.caption).foregroundStyle(Theme.dust).fixedSize(horizontal: false, vertical: true) }
             }
-            .frame(width: 170, alignment: .leading)
+            .frame(width: 140, alignment: .leading)
             content
             Spacer(minLength: 0)
         }
@@ -71,7 +71,8 @@ struct SectionTitle: View {
     var text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text).font(Theme.serif(17)).foregroundStyle(Theme.wax).padding(.top, Theme.s6).padding(.bottom, Theme.s2)
+        Text(text).font(Theme.serif(15)).foregroundStyle(Theme.wax).padding(.top, Theme.s4 + Theme.s1).padding(.bottom, Theme.s1)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -115,5 +116,79 @@ struct Choice<T: Hashable>: View {
             .opacity(enabled ? 1 : 0.5)
         }
         .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+    }
+}
+
+
+/// One "label, control" cell. All cells are the same width so a Flow of them lines up in columns.
+struct SettingCell<Content: View>: View {
+    var label: String
+    var hint: String? = nil
+    @ViewBuilder var content: Content
+    static var width: CGFloat { 248 }
+    var body: some View {
+        HStack(spacing: Theme.s2) {
+            Text(label).font(Theme.body).foregroundStyle(Theme.wax).lineLimit(1)
+                .frame(width: 116, alignment: .leading)
+            content
+            Spacer(minLength: 0)
+        }
+        .frame(width: Self.width, height: 32, alignment: .leading)
+        .help(hint ?? "")
+    }
+}
+
+/// Lays children left to right and wraps to the next line when the width runs out, so settings reflow with the window.
+struct Flow: Layout {
+    var spacing: CGFloat = Theme.s4
+    var lineSpacing: CGFloat = 0
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrange(proposal.width ?? 10_000, subviews).size
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (i, f) in arrange(bounds.width, subviews).frames.enumerated() {
+            subviews[i].place(at: CGPoint(x: bounds.minX + f.minX, y: bounds.minY + f.minY), proposal: ProposedViewSize(f.size))
+        }
+    }
+    private func arrange(_ width: CGFloat, _ subviews: Subviews) -> (frames: [CGRect], size: CGSize) {
+        var frames: [CGRect] = [], x: CGFloat = 0, y: CGFloat = 0, lineH: CGFloat = 0, maxX: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > 0 && x + s.width > width { x = 0; y += lineH + lineSpacing; lineH = 0 }
+            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: s))
+            x += s.width + spacing; lineH = max(lineH, s.height); maxX = max(maxX, x - spacing)
+        }
+        return (frames, CGSize(width: maxX, height: y + lineH))
+    }
+}
+
+/// The panes of the Settings tab.
+enum SettingsPane: String, CaseIterable, Identifiable {
+    case run = "Run", hotbar = "Hotbar", calibrate = "Calibrate", app = "App", danger = "Danger"
+    var id: String { rawValue }
+}
+
+/// A compact row of panes. The chosen one is a raised plank with a hairline; Danger is red and keeps a word with its colour.
+struct PaneBar: View {
+    @Binding var pane: SettingsPane
+    var body: some View {
+        HStack(spacing: Theme.s1) {
+            ForEach(SettingsPane.allCases) { p in
+                let on = pane == p
+                Button { pane = p } label: {
+                    HStack(spacing: Theme.s1) {
+                        if p == .danger { Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 10)) }
+                        Text(p.rawValue).font(on ? Theme.bodyStrong : Theme.body)
+                    }
+                    .foregroundStyle(p == .danger ? Theme.ember : (on ? Theme.wax : Theme.resin))
+                    .padding(.horizontal, Theme.s3).frame(height: 28)
+                    .background(RoundedRectangle(cornerRadius: Theme.controlRadius).fill(on ? Theme.plank : Color.clear))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).stroke(on ? Theme.edge : Color.clear, lineWidth: 1))
+                    .contentShape(RoundedRectangle(cornerRadius: Theme.controlRadius))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
     }
 }

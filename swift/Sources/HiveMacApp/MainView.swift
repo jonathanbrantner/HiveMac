@@ -10,7 +10,6 @@ enum Tab: String, CaseIterable, Identifiable {
 struct MainView: View {
     @EnvironmentObject var model: AppModel
     @State private var clickMonitor: Any?
-    @State private var tab: Tab = Tab(rawValue: (ProcessInfo.processInfo.environment["HIVEMAC_TAB"] ?? "").capitalized) ?? (ProcessInfo.processInfo.environment["HIVEMAC_TAB"] == "settings" ? .settings : .fields)
 
     var body: some View {
         VStack(spacing: 0) {
@@ -18,9 +17,9 @@ struct MainView: View {
             HeaderView()
             StatusPanel()
             ControlsView().padding(.horizontal, Theme.s6).padding(.top, Theme.s2).padding(.bottom, Theme.s3)
-            TabBar(tab: $tab)
+            TabBar(tab: $model.tab)
             Group {
-                switch tab {
+                switch model.tab {
                 case .fields: FieldsView()
                 case .settings: SettingsView()
                 case .log: LogView()
@@ -40,14 +39,13 @@ struct MainView: View {
 /// Name on the left, app settings on the right. The run state lives in the status panel below.
 struct HeaderView: View {
     @EnvironmentObject var model: AppModel
-    @State private var showApp = false
 
     var body: some View {
         HStack(spacing: Theme.s3) {
             HiveMark(size: 24)
             Text(model.profile.name).font(Theme.serif(20, .semibold)).foregroundStyle(Theme.wax).lineLimit(1).truncationMode(.tail)
             Spacer(minLength: Theme.s4)
-            Button { showApp = true } label: {
+            Button { model.settingsPane = .app; model.tab = .settings } label: {
                 Image(systemName: "gearshape").font(.system(size: 15))
                     .foregroundStyle(model.permissions.allGranted ? Theme.resin : Theme.ember)
                     .frame(width: 24, height: 24).contentShape(Rectangle())
@@ -55,7 +53,6 @@ struct HeaderView: View {
             .accessibilityLabel("App settings")
             .buttonStyle(.plain).help(model.permissions.allGranted ? "App settings" : "App settings: a permission is missing")
         }
-        .sheet(isPresented: $showApp) { AppSettingsView() }
         .padding(.horizontal, Theme.s6)
         .frame(height: 48)
     }

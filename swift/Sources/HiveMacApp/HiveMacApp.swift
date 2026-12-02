@@ -16,10 +16,10 @@ struct HiveMacApp: App {
                 .environmentObject(model)
                 .environmentObject(updates)
                 .task { if ProcessInfo.processInfo.environment["HIVEMAC_DEMO"] == nil { updates.checkOnLaunch() } }
-                .frame(minWidth: 720, idealWidth: 740, minHeight: 700, idealHeight: 760)
+                .frame(minWidth: 560, idealWidth: 740, minHeight: 520, idealHeight: 760)
                 .background(WindowChrome())
         }
-        .defaultSize(width: 740, height: 780)
+        .defaultSize(width: 740, height: 760)
         .windowResizability(.contentMinSize)
         .commands { CommandGroup(replacing: .newItem) {} }
     }
@@ -37,8 +37,25 @@ struct WindowChrome: NSViewRepresentable {
             w.styleMask.insert(.fullSizeContentView)
             w.isMovableByWindowBackground = true
             w.backgroundColor = Theme.shedNS
+            WindowChrome.keepOnScreen(w)
+            NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in WindowChrome.keepOnScreen(w) }
         }
         return v
     }
     func updateNSView(_ nsView: NSView, context: Context) {}
+
+    /// The window keeps the size and place it had (the system restores them). If that place is no longer on any screen
+    /// (a display was unplugged), or the window is bigger than the screen it is on, pull it back into view.
+    @MainActor static func keepOnScreen(_ w: NSWindow) {
+        guard let area = (w.screen ?? NSScreen.main)?.visibleFrame else { return }
+        let onSomeScreen = NSScreen.screens.contains { $0.visibleFrame.intersects(w.frame.insetBy(dx: 40, dy: 40)) }
+        var f = w.frame
+        f.size.width = min(f.width, area.width); f.size.height = min(f.height, area.height)
+        if !onSomeScreen { f.origin = CGPoint(x: area.midX - f.width / 2, y: area.midY - f.height / 2) }
+        else {
+            f.origin.x = min(max(f.origin.x, area.minX), area.maxX - f.width)
+            f.origin.y = min(max(f.origin.y, area.minY), area.maxY - f.height)
+        }
+        if f != w.frame { w.setFrame(f, display: true) }
+    }
 }

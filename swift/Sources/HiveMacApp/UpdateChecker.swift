@@ -64,26 +64,22 @@ struct UpdateRow: View {
 
     private var message: String {
         switch checker.status {
-        case .idle: return "Version \(checker.current)."
-        case .checking: return "Checking."
-        case .upToDate: return "Version \(checker.current). You have the newest."
-        case .available(let v, _): return "Version \(v) is available. You have \(checker.current)."
+        case .idle: return "Version \(checker.current)"
+        case .checking: return "Checking"
+        case .upToDate: return "Version \(checker.current), the newest"
+        case .available(let v, _): return "Version \(v) is available, you have \(checker.current)"
         case .unavailable(let why): return "Version \(checker.current). \(why)"
         }
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SettingRow(label: "Updates", hint: message) {
-                HStack {
-                    if case .available(_, let url) = checker.status {
-                        Button("Download") { NSWorkspace.shared.open(url) }.buttonStyle(QuietButtonStyle(tint: Theme.honeyText))
-                    }
-                    Button("Check now") { Task { await checker.check() } }.buttonStyle(QuietButtonStyle())
+        SettingRow(label: "Updates", hint: message) {
+            HStack(spacing: Theme.s3) {
+                if case .available(_, let url) = checker.status {
+                    Button("Download") { NSWorkspace.shared.open(url) }.buttonStyle(QuietButtonStyle(tint: Theme.honeyText))
                 }
-            }
-            SettingRow(label: "Check on launch") {
-                Toggle("Yes", isOn: $checker.autoCheck).toggleStyle(.checkbox)
+                Button("Check now") { Task { await checker.check() } }.buttonStyle(QuietButtonStyle())
+                Toggle("Check on launch", isOn: $checker.autoCheck).toggleStyle(.checkbox)
             }
         }
     }

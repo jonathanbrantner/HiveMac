@@ -24,8 +24,10 @@ struct FieldsView: View {
                 Spacer(minLength: Theme.s3)
                 HiveSlotPicker()
                 if !model.profile.isSpecialMode {
-                    Button { model.collapseTick += 1 } label: { Image(systemName: "rectangle.compress.vertical") }
-                        .buttonStyle(IconButtonStyle()).help("Fold every step shut").accessibilityLabel("Fold every step shut")
+                    Button { model.foldOpen.toggle() } label: { Image(systemName: model.foldOpen ? "rectangle.compress.vertical" : "rectangle.expand.vertical") }
+                        .buttonStyle(IconButtonStyle())
+                        .help(model.foldOpen ? "Fold every step shut" : "Open every step")
+                        .accessibilityLabel(model.foldOpen ? "Fold every step shut" : "Open every step")
                 }
                 AllFieldsButton().disabled(model.running)
             }

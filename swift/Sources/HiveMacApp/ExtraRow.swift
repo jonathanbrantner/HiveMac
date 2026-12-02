@@ -13,7 +13,7 @@ struct ExtraRow: View {
     }
 
     var body: some View {
-        content.onChange(of: model.collapseTick) { _ in open = false }
+        content.onChange(of: model.foldOpen) { open = $0 }
     }
 
     private var content: some View {

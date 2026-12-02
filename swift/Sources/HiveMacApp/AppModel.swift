@@ -67,8 +67,8 @@ final class AppModel: ObservableObject {
     private let sleepBlocker = SleepBlocker()
     /// Set by the route test: run this pickup route this many times from the hive, instead of the profile.
     var pendingRouteTest: (name: String, times: Int, variant: String, prefix: Int?)?
-    /// Bumped by the Collapse button; every step row folds itself shut when it changes.
-    @Published var collapseTick = 0
+    /// Set by the fold button: true opens every step row, false folds them all shut.
+    @Published var foldOpen = false
     @Published var paused = false
     @Published var runtimeSeconds = 0
     @Published var stats = LoopStats()

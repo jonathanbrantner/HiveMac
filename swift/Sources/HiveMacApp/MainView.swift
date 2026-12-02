@@ -102,8 +102,9 @@ struct BackpackBar: View {
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.plank)
-                    Capsule().fill(active ? Theme.honey : Theme.dust)
+                    Capsule().fill(active ? Theme.honeyText : Theme.dust)
                         .frame(width: g.size.width * CGFloat(min(100, max(0, percent ?? 0))) / 100)
+                    Capsule().strokeBorder(Theme.edge, lineWidth: 1)
                 }
             }
             .frame(height: 8)
@@ -123,7 +124,7 @@ struct CountersView: View {
         }
     }
     private func stat(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Theme.s1) {
             Text(label).font(Theme.caption).foregroundStyle(Theme.dust)
             Text(value).font(Theme.figure).foregroundStyle(Theme.wax)
         }
@@ -173,6 +174,7 @@ struct TabBar: View {
                         .background(RoundedRectangle(cornerRadius: Theme.controlRadius).fill(tab == t ? Theme.plank : .clear))
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(tab == t ? .isSelected : [])
             }
             Spacer()
         }

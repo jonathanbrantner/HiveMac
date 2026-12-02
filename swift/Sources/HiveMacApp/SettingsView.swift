@@ -135,8 +135,8 @@ struct StopKeyField: View {
                 Text(capturing ? "Press a key" : model.stopKeyName.uppercased())
                     .font(Theme.figure).foregroundStyle(capturing ? Theme.honeyText : Theme.wax)
                     .padding(.horizontal, Theme.s2).frame(minWidth: 28, minHeight: 24)
-                    .background(RoundedRectangle(cornerRadius: 6).fill(Theme.plank))
-                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(capturing ? Theme.honeyText : Theme.grain, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: Theme.controlRadius).fill(Theme.plank))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).stroke(capturing ? Theme.honeyText : Theme.edge, lineWidth: 1))
             }
             .buttonStyle(.plain).help("Click, then press the key you want")
             .onDisappear { finish() }

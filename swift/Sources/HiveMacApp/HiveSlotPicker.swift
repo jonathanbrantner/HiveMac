@@ -21,7 +21,7 @@ struct HiveSlotPicker: View {
                         .background(RoundedRectangle(cornerRadius: Theme.controlRadius)
                             .fill(slot == n ? Theme.honey : Theme.plank))
                         .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius)
-                            .stroke(slot == n ? Color.clear : Theme.grain, lineWidth: 1))
+                            .stroke(slot == n ? Color.clear : Theme.edge, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
                 .disabled(model.running)

@@ -8,7 +8,7 @@ struct LogView: View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 2) {
+                    LazyVStack(alignment: .leading, spacing: Theme.s1) {
                         ForEach(Array(model.log.enumerated()), id: \.offset) { i, line in
                             Text(line).font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.resin)
                                 .frame(maxWidth: .infinity, alignment: .leading).id(i)

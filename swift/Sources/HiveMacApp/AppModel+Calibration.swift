@@ -225,7 +225,7 @@ extension AppModel {
                 try? clean.write(to: folder.appendingPathComponent("settings.json"))
             }
         }
-        try? log.joined(separator: "\n").write(to: folder.appendingPathComponent("log.txt"), atomically: true, encoding: .utf8)
+        if logEnabled { try? log.joined(separator: "\n").write(to: folder.appendingPathComponent("log.txt"), atomically: true, encoding: .utf8) }
         append("Saved a snapshot: \(folder.path)")
         if !quiet { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
         return folder

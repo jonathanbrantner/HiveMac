@@ -2,28 +2,29 @@ import SwiftUI
 
 /// The one primary action: honey fill, dark text.
 struct HoneyButtonStyle: ButtonStyle {
+    var width: CGFloat? = nil
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Theme.bodyStrong)
-            .foregroundStyle(Theme.onHoney)
+            .foregroundStyle(enabled ? Theme.onHoney : Theme.dust)
             .padding(.horizontal, Theme.s4)
-            .frame(height: 32)
-            .background(RoundedRectangle(cornerRadius: Theme.controlRadius).fill(Theme.honey.opacity(configuration.isPressed ? 0.8 : 1)))
-            .opacity(enabled ? 1 : 0.4)
+            .frame(width: width, height: 32)
+            .background(RoundedRectangle(cornerRadius: Theme.controlRadius).fill(enabled ? Theme.honey.opacity(configuration.isPressed ? 0.8 : 1) : Theme.plank))
     }
 }
 
 /// Everything else: a raised plank with a hairline.
 struct QuietButtonStyle: ButtonStyle {
     var tint: Color = Theme.wax
+    var width: CGFloat? = nil
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Theme.bodyStrong)
             .foregroundStyle(tint)
             .padding(.horizontal, Theme.s3)
-            .frame(height: 32)
+            .frame(width: width, height: 32)
             .background(RoundedRectangle(cornerRadius: Theme.controlRadius).fill(Theme.plank.opacity(configuration.isPressed ? 0.7 : 1)))
             .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).stroke(Theme.edge, lineWidth: 1))
             .opacity(enabled ? 1 : 0.4)
@@ -54,7 +55,7 @@ struct SectionTitle: View {
     var text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text).font(Theme.serif(15)).foregroundStyle(Theme.wax).padding(.top, Theme.s4).padding(.bottom, Theme.s1)
+        Text(text).font(Theme.serif(17)).foregroundStyle(Theme.wax).padding(.top, Theme.s6).padding(.bottom, Theme.s2)
     }
 }
 

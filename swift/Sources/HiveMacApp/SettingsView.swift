@@ -44,6 +44,19 @@ struct SettingsView: View {
         })
     }
 
+    /// Hotbar slots two columns wide, so seven slots take four rows instead of seven.
+    private func hotbarColumn(_ slots: ClosedRange<Int>) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(slots), id: \.self) { n in
+                HStack(spacing: Theme.s2) {
+                    Text("Slot \(n)").font(Theme.body).foregroundStyle(Theme.wax).frame(width: 48, alignment: .leading)
+                    Choice(options: Self.hotbarItems, selection: hotbar(n), width: 160)
+                }
+                .frame(minHeight: Theme.rowHeight)
+            }
+        }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -93,10 +106,10 @@ struct SettingsView: View {
                 }
 
                 SectionTitle("Hotbar")
-                ForEach(1...7, id: \.self) { n in
-                    SettingRow(label: "Slot \(n)") {
-                        Choice(options: Self.hotbarItems, selection: hotbar(n), width: 160)
-                    }
+                HStack(alignment: .top, spacing: Theme.s6) {
+                    hotbarColumn(1...4)
+                    hotbarColumn(5...7)
+                    Spacer(minLength: 0)
                 }
 
                 Fold(title: "More", tint: Theme.honeyText, isOpen: $showMore) {

@@ -60,7 +60,7 @@ struct PermissionRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.s3) {
             HexDot(color: ok ? Theme.leaf : Theme.ember)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Theme.s1) {
                 Text(title).font(Theme.bodyStrong).foregroundStyle(Theme.wax)
                 Text(ok ? "On" : why).font(Theme.caption).foregroundStyle(ok ? Theme.dust : Theme.resin).fixedSize(horizontal: false, vertical: true)
             }
@@ -89,7 +89,7 @@ struct RecordWalkSection: View {
                 if model.recording {
                     Button("Stop") { model.toggleRecording(kind: kind, field: field) }.buttonStyle(QuietButtonStyle(tint: Theme.ember))
                 } else {
-                    Button("Record") { model.toggleRecording(kind: kind, field: field) }.buttonStyle(HoneyButtonStyle())
+                    Button("Record") { model.toggleRecording(kind: kind, field: field) }.buttonStyle(QuietButtonStyle())
                 }
                 Button("Remove mine") { model.removeUserWalk(kind: kind, field: field) }.buttonStyle(QuietButtonStyle()).disabled(model.recording)
             }

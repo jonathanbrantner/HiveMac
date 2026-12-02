@@ -106,7 +106,7 @@ struct MoreAppSettings: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: Theme.s2) {
                 Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11))
-                Text("Danger zone").font(Theme.serif(17, .semibold))
+                Text("Danger zone").font(Theme.serif(15))
                 Text("not recommended to change").font(Theme.caption)
             }
             .foregroundStyle(Theme.ember).padding(.top, Theme.s6)

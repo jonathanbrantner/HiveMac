@@ -30,7 +30,7 @@ struct AllFieldsButton: View {
                         Choice(options: [("walk", "Walk back"), ("reset", "Respawn")], selection: str("fields.return", "walk"), width: 110)
                     }
                     Button("Apply to all fields") { model.applyFieldDefaultsToAll(); open = false }
-                        .buttonStyle(HoneyButtonStyle()).padding(.top, Theme.s2)
+                        .buttonStyle(QuietButtonStyle()).padding(.top, Theme.s2)
                 }
                 .padding(Theme.s4).background(Theme.shed)
             }

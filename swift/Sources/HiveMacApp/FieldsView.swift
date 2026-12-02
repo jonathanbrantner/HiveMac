@@ -4,6 +4,7 @@ import HiveMacCore
 struct FieldsView: View {
     @EnvironmentObject var model: AppModel
     @State private var renaming = false
+    @State private var confirmDelete = false
     @State private var nameDraft = ""
     @StateObject private var reorder = Reorder()
     @State private var showBoosts = ProcessInfo.processInfo.environment["HIVEMAC_OPEN"] != nil
@@ -17,7 +18,7 @@ struct FieldsView: View {
                     Button("Duplicate this run") { model.addRun(named: model.profile.name + " copy", copying: model.profile); begin() }
                     Button("Rename") { begin() }
                     Divider()
-                    Button("Delete this run") { model.deleteRun() }.disabled(!model.canDeleteRun)
+                    Button("Delete this run") { confirmDelete = true }.disabled(!model.canDeleteRun)
                 } label: { Text("Manage") }
                 .menuStyle(.button).buttonStyle(QuietButtonStyle()).fixedSize().disabled(model.running)
                 Spacer()
@@ -25,6 +26,10 @@ struct FieldsView: View {
                 AllFieldsButton().disabled(model.running)
             }
             .padding(.horizontal, Theme.s6).padding(.top, Theme.s4)
+            .confirmationDialog("Delete \"\(model.profile.name)\"?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Delete this run", role: .destructive) { model.deleteRun() }
+                Button("Keep", role: .cancel) {}
+            } message: { Text("Its fields and settings are removed. This cannot be undone.") }
             .alert("Name this run", isPresented: $renaming) {
                 TextField("Name", text: $nameDraft)
                 Button("Save") { model.renameRun(nameDraft) }

@@ -127,24 +127,24 @@ struct FieldRow: View {
     /// spot for this field (Natro's own pick for its route).
     private var spotPicker: some View {
         HStack(alignment: .center, spacing: Theme.s3) {
-            VStack(spacing: 3) {
+            VStack(spacing: Theme.s1) {
                 ForEach(Self.spotGrid, id: \.self) { row in
-                    HStack(spacing: 3) {
+                    HStack(spacing: Theme.s1) {
                         ForEach(row, id: \.self) { spot in
                             let chosen = field.sprinklerLocation == spot
                             Button { field.sprinklerLocation = spot } label: {
                                 ZStack {
                                     RoundedRectangle(cornerRadius: 4).fill(chosen ? Theme.honeyText : Theme.plank)
-                                    if spot == bestSpot { Image(systemName: "star.fill").font(.system(size: 8)).foregroundStyle(chosen ? Theme.shed : Theme.honeyText) }
+                                    if spot == bestSpot { Image(systemName: "star.fill").font(.system(size: 10)).foregroundStyle(chosen ? Theme.shed : Theme.honeyText) }
                                 }
-                                .frame(width: 26, height: 20)
+                                .frame(width: 28, height: 24).contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain).help(spot.capitalized + (spot == bestSpot ? " (best for this field)" : ""))
+                            .buttonStyle(.plain).accessibilityLabel("Sprinkler " + spot).help(spot.capitalized + (spot == bestSpot ? " (best for this field)" : ""))
                         }
                     }
                 }
             }
-            .padding(5).background(RoundedRectangle(cornerRadius: 6).stroke(Theme.grain))
+            .padding(Theme.s1).background(RoundedRectangle(cornerRadius: Theme.controlRadius).stroke(Theme.edge))
             VStack(alignment: .leading, spacing: Theme.s1) {
                 Text(field.sprinklerLocation.capitalized).font(Theme.body).foregroundStyle(Theme.wax)
                 if field.sprinklerLocation != bestSpot {

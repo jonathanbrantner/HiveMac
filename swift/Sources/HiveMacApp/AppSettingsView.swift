@@ -8,7 +8,6 @@ import HiveMacPlatform
 /// The macro's own settings are in the other panes.
 struct AppPane: View {
     @EnvironmentObject var model: AppModel
-    @EnvironmentObject var updates: UpdateChecker
     /// The status was only read at launch and on Start, so it could show an old answer. Look again while this is on screen.
     private let tick = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
 
@@ -54,7 +53,7 @@ struct AppPane: View {
                 Text("Same Wi-Fi or Tailscale. Anyone with this link can start and stop the macro.").font(Theme.caption).foregroundStyle(Theme.dust)
             }
             if let m = model.remoteMessage { Text(m).font(Theme.caption).foregroundStyle(Theme.ember) }
-            UpdateRow(checker: updates)
+            UpdatesSettings()
 
             SectionTitle("Log and files")
             SettingRow(label: "Keep a log") {

@@ -2,6 +2,8 @@
 # Builds the native HiveMac.app into swift/build/ (signed ad hoc). It does NOT install anything,
 # so it never touches /Applications.
 # Usage: swift/scripts/make-app.sh
+#        HIVEMAC_NO_UPDATES=1 swift/scripts/make-app.sh   builds a copy that can never go online
+#        (no update check, and the setting to turn it on is disabled)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO="$(cd .. && pwd)"
@@ -31,6 +33,12 @@ swift "$REPO/scripts/make-icon.swift" "build/${APP_NAME}.iconset"
 iconutil -c icns "build/${APP_NAME}.iconset" -o "$RES/${APP_NAME}.icns"
 rm -rf "build/${APP_NAME}.iconset"
 
+# The updater copies this out and runs it after HiveMac quits, to swap in a new version.
+cp scripts/update-helper.sh "$RES/update-helper.sh"
+
+NO_UPDATES_KEY=""
+[ "${HIVEMAC_NO_UPDATES:-}" = "1" ] && NO_UPDATES_KEY="<key>HiveMacDisableUpdates</key><true/>"
+
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -46,6 +54,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleVersion</key><string>${VERSION}</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>NSHighResolutionCapable</key><true/>
+    ${NO_UPDATES_KEY}
     <key>NSHumanReadableCopyright</key><string>MIT licence. Not affiliated with Roblox.</string>
 </dict>
 </plist>

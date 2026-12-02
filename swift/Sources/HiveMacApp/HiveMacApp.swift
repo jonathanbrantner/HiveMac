@@ -4,7 +4,7 @@ import AppKit
 @main
 struct HiveMacApp: App {
     @StateObject private var model = AppModel()
-    @StateObject private var updates = UpdateChecker()
+    @StateObject private var updates = Updater()
 
     init() {
         if ProcessInfo.processInfo.environment["HIVEMAC_APPEARANCE"] == "light" { NSApp?.appearance = NSAppearance(named: .aqua) }
@@ -15,7 +15,7 @@ struct HiveMacApp: App {
             MainView()
                 .environmentObject(model)
                 .environmentObject(updates)
-                .task { if ProcessInfo.processInfo.environment["HIVEMAC_DEMO"] == nil { updates.checkOnLaunch() } }
+                .task { if ProcessInfo.processInfo.environment["HIVEMAC_DEMO"] == nil { updates.start(isRunActive: { [model] in model.running }) } }
                 .frame(minWidth: 560, idealWidth: 740, minHeight: 520, idealHeight: 760)
                 .background(WindowChrome())
         }

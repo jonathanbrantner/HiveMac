@@ -20,6 +20,7 @@ struct MainView: View {
             HeaderView()
             StatusPanel()
             ControlsView().padding(.horizontal, Theme.s6).padding(.top, Theme.s2).padding(.bottom, Theme.s3)
+            UpdateBanner()
             TabBar(tab: $model.tab, tabs: Tab.visible(logEnabled: model.logEnabled))
             Group {
                 switch model.tab {

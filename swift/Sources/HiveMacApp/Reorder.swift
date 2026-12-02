@@ -44,6 +44,16 @@ final class Reorder: ObservableObject {
         if t != target { withAnimation(.snappy(duration: 0.16)) { target = t } }
     }
 
+    /// Keyboard and menu alternative to dragging: move a row one place up (-1) or down (1).
+    func step(_ key: String, by delta: Int) {
+        let list = keys()
+        guard let i = list.firstIndex(of: key) else { return }
+        let j = i + delta
+        guard j >= 0, j < list.count else { return }
+        let before: String? = delta < 0 ? list[j] : (j + 1 < list.count ? list[j + 1] : nil)
+        move(key, before)
+    }
+
     func ended() {
         guard let key = dragging else { return }
         let others = order.filter { $0 != key }
@@ -68,5 +78,8 @@ struct DragHandle: View {
                 .onChanged { reorder.changed(key, dy: $0.translation.height) }
                 .onEnded { _ in reorder.ended() })
             .help("Drag to change the order")
+            .accessibilityLabel("Reorder")
+            .accessibilityAction(named: "Move up") { reorder.step(key, by: -1) }
+            .accessibilityAction(named: "Move down") { reorder.step(key, by: 1) }
     }
 }

@@ -81,6 +81,48 @@ Settings, Accounts), and then the permissions stay through every update. Without
 macOS forgets the permissions after each build. If a permission shows as on but does nothing, use
 Settings, More, Permissions, Reset and ask again.
 
+## Updates
+
+HiveMac looks for a newer release on GitHub shortly after launch and then about once a day. If there is one,
+a quiet row under the Start button says "Update available" with **Install** and **Release notes**. The check
+and the download work while a run is going, but Install never swaps or restarts the app during a run: it says
+so and waits until you have stopped the run. HiveMac never touches your data folder when it updates.
+
+In Settings, App, Updates the short version is "HiveMac only contacts GitHub to look for new versions. Turn this
+off for no connection at all." **What does this send?** there opens the full text, which says the same as this list:
+
+- HiveMac goes online only to ask GitHub if a newer version exists. It contacts the release address of
+  github.com/jonathanbrantner/HiveMac and nothing else. (Installing downloads the zip from GitHub too.)
+- The request says "HiveMac-updater" as its name and nothing else: no account, no token, no cookies, no identifiers,
+  no usage data, nothing about you, your Mac or the game. GitHub sees the normal network address any website sees.
+- Nothing is installed until you press **Install**.
+- Switch **Check for updates automatically** off (it is on by default) and the updater makes no outside connection at all:
+  no timer, no check at launch, **Check now** and **Install** are unavailable, and a check or download that is running is cancelled.
+- The **Release notes** button opens the release page in your browser. It does nothing until you click it.
+- The phone remote is separate. It is a small page on your own Wi-Fi that you switch on yourself, it listens for your phone
+  and is not part of update checks.
+
+A copy that can never go online: build it with `HIVEMAC_NO_UPDATES=1 swift/scripts/make-app.sh` (it adds the Info.plist
+key `HiveMacDisableUpdates`), or start HiveMac with the environment variable `HIVEMAC_DISABLE_UPDATES=1`. Settings then
+shows updates as switched off and cannot turn them on.
+
+Install downloads the release zip over HTTPS and checks its SHA-256 (published with the release, a release without one is
+not installed), that the zip holds exactly `HiveMac.app`, the code signature (`codesign --verify --deep --strict`), the bundle
+identifier and the Team ID against the running app, and that the version inside is the release's version and newer than yours.
+Only then does a small helper script wait for HiveMac to quit, replace `HiveMac.app` and open it again. If anything fails,
+the old copy stays. HiveMac will not replace itself from a disk image, from a quarantined copy macOS has moved
+(App Translocation) or from a folder it cannot write to: move it to Applications first.
+
+Pre-releases: HiveMac still ships as a beta, so a release that GitHub marks as a pre-release is offered like any other.
+The tag must be plain semver such as `v0.4.0` (not `v0.4.0-rc.1`), and drafts are ignored. When 1.0 ships as a full release,
+set `UpdateLogic.acceptsPrereleases` to false so pre-releases stop being offered.
+
+A copy built from source signs with your own certificate, so it will not install the public release (the public zip is
+signed ad hoc): update it with `git pull` and `swift/scripts/make-app.sh`. For the public release the check proves the download
+is intact and unchanged, not who made it, and because it is signed ad hoc macOS forgets Screen Recording and Accessibility
+after an update, so grant them again. Keep an eye on the release page. Release v0.3.0 has no checksum file next to it, so
+HiveMac will not install it by itself; the first release made with `release.sh` after this change does.
+
 ## Quick start
 
 1. Open Roblox and stand in your hive.

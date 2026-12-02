@@ -15,8 +15,8 @@ struct RunPicker: View {
                 Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.dust)
             }
             .padding(.horizontal, Theme.s2).frame(width: 200, height: 28)
-            .background(RoundedRectangle(cornerRadius: 6).fill(Theme.plank))
-            .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.grain, lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: Theme.controlRadius).fill(Theme.plank))
+            .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).stroke(Theme.edge, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .popover(isPresented: $open, arrowEdge: .bottom) {
@@ -33,8 +33,8 @@ struct RunPicker: View {
                             Button("Delete") { asking = nil; model.deleteRun(run.file) }.buttonStyle(QuietButtonStyle(tint: Theme.ember))
                             Button("Keep") { asking = nil }.buttonStyle(QuietButtonStyle())
                         } else if model.canDeleteRun {
-                            Button { asking = run.file } label: { Image(systemName: "trash") }
-                                .buttonStyle(.plain).foregroundStyle(Theme.ember).help("Delete this run")
+                            Button { asking = run.file } label: { Image(systemName: "trash").frame(width: 24, height: 24).contentShape(Rectangle()) }
+                                .accessibilityLabel("Delete this run").buttonStyle(.plain).foregroundStyle(Theme.ember).help("Delete this run")
                         }
                     }
                     .padding(.horizontal, Theme.s3).frame(height: 32)

@@ -1,29 +1,53 @@
 import XCTest
 @testable import HiveMacCore
 
+/// Game.gather swings the tool from a helper thread while the pattern walks, so the fakes are shared between two
+/// threads and every access to their state goes through one lock (callbacks run outside it).
 final class FakeClock: Clock {
-    var t = 0.0
+    private let lock = NSLock()
+    private var _t = 0.0
+    var t: Double {
+        get { lock.lock(); defer { lock.unlock() }; return _t }
+        set { lock.lock(); defer { lock.unlock() }; _t = newValue }
+    }
     var onSleep: ((FakeClock) -> Void)?
     func now() -> Double { t }
-    func sleep(_ s: Double) { t += s; onSleep?(self) }
+    private let owner = Thread.current
+    /// Only the thread that made the clock moves it. The tool clicker's helper thread must not, or the time a test
+    /// sees would depend on how fast that thread happens to run; it just waits a moment for real.
+    func sleep(_ s: Double) {
+        guard Thread.current == owner else { usleep(200); return }
+        lock.lock(); _t += s; lock.unlock(); onSleep?(self)
+    }
 }
 
 final class FakeActuator: Actuator {
-    var events: [String] = []
-    var down = Set<String>()
-    var mouse = false
+    private let lock = NSLock()
+    private var _events: [String] = []
+    private var _down = Set<String>()
+    private var _mouse = false
+    var events: [String] { lock.lock(); defer { lock.unlock() }; return _events }
+    var down: Set<String> { lock.lock(); defer { lock.unlock() }; return _down }
+    var mouse: Bool { lock.lock(); defer { lock.unlock() }; return _mouse }
     var onTap: ((String) -> Void)?
     var onKeyDown: ((String) -> Void)?
-    func keyDown(_ k: String) { down.insert(k); events.append("down \(k)"); onKeyDown?(k) }
-    func keyUp(_ k: String) { down.remove(k); events.append("up \(k)") }
-    func tap(_ k: String, holdS: Double) { events.append("tap \(k)"); onTap?(k) }
-    func mouseDown() { mouse = true; events.append("mouse down") }
-    func mouseUp() { mouse = false; events.append("mouse up") }
-    func moveMouse(_ x: Int, _ y: Int) { events.append("move \(x) \(y)") }
-    func click(_ x: Int, _ y: Int) { events.append("click \(x) \(y)") }
-    func drag(fromX: Int, fromY: Int, toX: Int, toY: Int) { events.append("drag \(fromX) \(fromY) \(toX) \(toY)") }
-    func scroll(_ ticks: Int) { events.append("scroll \(ticks)") }
-    func releaseAll() { down.removeAll(); mouse = false; events.append("release") }
+    private func log(_ e: String, down d: (insert: String?, remove: String?) = (nil, nil), mouse m: Bool? = nil) {
+        lock.lock(); defer { lock.unlock() }
+        _events.append(e)
+        if let k = d.insert { _down.insert(k) }
+        if let k = d.remove { _down.remove(k) }
+        if let m { _mouse = m }
+    }
+    func keyDown(_ k: String) { log("down \(k)", down: (k, nil)); onKeyDown?(k) }
+    func keyUp(_ k: String) { log("up \(k)", down: (nil, k)) }
+    func tap(_ k: String, holdS: Double) { log("tap \(k)"); onTap?(k) }
+    func mouseDown() { log("mouse down", mouse: true) }
+    func mouseUp() { log("mouse up", mouse: false) }
+    func moveMouse(_ x: Int, _ y: Int) { log("move \(x) \(y)") }
+    func click(_ x: Int, _ y: Int) { log("click \(x) \(y)") }
+    func drag(fromX: Int, fromY: Int, toX: Int, toY: Int) { log("drag \(fromX) \(fromY) \(toX) \(toY)") }
+    func scroll(_ ticks: Int) { log("scroll \(ticks)") }
+    func releaseAll() { lock.lock(); _down.removeAll(); _mouse = false; _events.append("release"); lock.unlock() }
     func taps(_ key: String) -> Int { events.filter { $0 == "tap \(key)" }.count }
 }
 

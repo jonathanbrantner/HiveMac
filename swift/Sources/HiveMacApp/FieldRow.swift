@@ -13,7 +13,7 @@ struct FieldRow: View {
     private static let locations = ["center", "upper left", "upper", "upper right", "left", "right", "lower left", "lower", "lower right"]
 
     var body: some View {
-        content.onChange(of: model.collapseTick) { _ in open = false }
+        content.onChange(of: model.foldOpen) { open = $0 }
     }
 
     private var content: some View {
@@ -35,17 +35,21 @@ struct FieldRow: View {
                     }
                     .buttonStyle(.plain).help("Show every option for this field")
                 }
-                TextField("", value: $field.minutes, format: .number).fieldStyle(width: 56)
-                TextField("", value: $field.backpackPercent, format: .number).fieldStyle(width: 56)
+                FieldSwitch(isOn: $field.enabled)
+                TextField("", value: $field.minutes, format: .number).fieldStyle(width: 56, label: "Minutes")
+                TextField("", value: $field.backpackPercent, format: .number).fieldStyle(width: 56, label: "Backpack percent")
                 Choice(options: Patterns.names.map { ($0, Self.pretty($0)) }, selection: $field.pattern, width: 140)
                 Spacer(minLength: 0)
-                Button(action: remove) { Image(systemName: "minus.circle") }
+                if !field.enabled { Text("Off").font(Theme.caption).foregroundStyle(Theme.dust) }
+                Button(action: remove) { Image(systemName: "minus.circle").frame(width: 24, height: 24).contentShape(Rectangle()) }
+                    .accessibilityLabel("Remove this field")
                     .buttonStyle(.plain).foregroundStyle(Theme.ember).help("Remove this field")
             }
             .frame(height: Theme.rowHeight + 4)
 
             if open { more.padding(.leading, 34).padding(.bottom, Theme.s3) }
         }
+        .background(RoundedRectangle(cornerRadius: Theme.controlRadius).fill(Theme.plank.opacity(open ? 0.45 : 0)).padding(.horizontal, -Theme.s2))
     }
 
     /// Picking another field keeps this row's minutes and stop percent and takes that field's own pattern defaults.
@@ -74,45 +78,47 @@ struct FieldRow: View {
 
     @State private var showMore = false
 
-    /// One setting: a name and the control. No explanations; the names say it.
-    private func setting<Control: View>(_ name: String, @ViewBuilder _ control: () -> Control) -> some View {
-        HStack(alignment: .center, spacing: Theme.s3) {
-            Text(name).font(Theme.body).foregroundStyle(Theme.resin).frame(width: 150, alignment: .leading)
+    /// One setting: a name and the control. No explanations; the names say it. Cells share one width so a Flow lines up in columns.
+    private func setting<Control: View>(_ name: String, wide: Bool = false, @ViewBuilder _ control: () -> Control) -> some View {
+        HStack(alignment: .center, spacing: Theme.s2) {
+            Text(name).font(Theme.body).foregroundStyle(Theme.resin).lineLimit(1).frame(width: wide ? 150 : 90, alignment: .leading)
             control()
             Spacer(minLength: 0)
         }
-        .frame(minHeight: 28)
+        .frame(width: wide ? 300 : 230, height: 28, alignment: .leading)
     }
 
+    /// The expanded row: the common choices on one wrapping line, the rarely used ones behind More in a wrapping grid.
     private var more: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            setting("Use this field") { Toggle("", isOn: $field.enabled).toggleStyle(.checkbox).labelsHidden() }
-            setting("Pattern size") {
-                Choice(options: [("xs", "Tiny"), ("s", "Small"), ("m", "Medium"), ("l", "Large"), ("xl", "Huge")], selection: sizeBinding, width: 120)
-            }
-            setting("Sprinkler spot") { spotPicker }
-
-            Button { withAnimation(.snappy(duration: 0.15)) { showMore.toggle() } } label: {
-                HStack(spacing: Theme.s1) {
-                    Image(systemName: showMore ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .bold)).frame(width: 10)
-                    Text("More").font(Theme.bodyStrong)
-                }.foregroundStyle(Theme.honeyText)
-            }
-            .buttonStyle(.plain).padding(.vertical, Theme.s2)
-
-            if showMore {
-                setting("Sprinkler distance") { TextField("", value: $field.sprinklerDistance, format: .number).fieldStyle(width: 56) }
-                setting("Pattern repeats") { TextField("", value: $field.width, format: .number).fieldStyle(width: 56) }
-                setting("Shift lock") { Toggle("", isOn: $field.shiftLock).toggleStyle(.checkbox).labelsHidden() }
-                setting("Mirror forward and back") { Toggle("", isOn: $field.invertFB).toggleStyle(.checkbox).labelsHidden() }
-                setting("Mirror left and right") { Toggle("", isOn: $field.invertLR).toggleStyle(.checkbox).labelsHidden() }
-                Button("Reset to Natro's values") {
-                    var d = FieldConfig(name: field.name)
-                    d.enabled = field.enabled; d.minutes = field.minutes; d.backpackPercent = field.backpackPercent
-                    d.returnMethod = field.returnMethod; d.travel = field.travel
-                    field = d
+        VStack(alignment: .leading, spacing: Theme.s1) {
+            Flow(spacing: Theme.s4, lineSpacing: Theme.s1) {
+                setting("Pattern size") {
+                    Choice(options: [("xs", "Tiny"), ("s", "Small"), ("m", "Medium"), ("l", "Large"), ("xl", "Huge")], selection: sizeBinding, width: 120)
                 }
-                .buttonStyle(QuietButtonStyle()).padding(.top, Theme.s2)
+                spotPicker
+                Button { withAnimation(.snappy(duration: 0.15)) { showMore.toggle() } } label: {
+                    HStack(spacing: Theme.s1) {
+                        Image(systemName: showMore ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .bold)).frame(width: 10)
+                        Text("More").font(Theme.bodyStrong)
+                    }.foregroundStyle(Theme.honeyText).frame(minHeight: 28).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).accessibilityValue(showMore ? "expanded" : "collapsed")
+            }
+            if showMore {
+                Flow(spacing: Theme.s4, lineSpacing: Theme.s1) {
+                    setting("Sprinkler distance", wide: true) { TextField("", value: $field.sprinklerDistance, format: .number).fieldStyle(width: 56, label: "Sprinkler distance") }
+                    setting("Pattern repeats", wide: true) { TextField("", value: $field.width, format: .number).fieldStyle(width: 56, label: "Pattern repeats") }
+                    setting("Shift lock", wide: true) { Toggle("", isOn: $field.shiftLock).toggleStyle(.checkbox).labelsHidden().accessibilityLabel("Shift lock") }
+                    setting("Mirror forward and back", wide: true) { Toggle("", isOn: $field.invertFB).toggleStyle(.checkbox).labelsHidden().accessibilityLabel("Mirror forward and back") }
+                    setting("Mirror left and right", wide: true) { Toggle("", isOn: $field.invertLR).toggleStyle(.checkbox).labelsHidden().accessibilityLabel("Mirror left and right") }
+                    Button("Reset to Natro's values") {
+                        var d = FieldConfig(name: field.name)
+                        d.enabled = field.enabled; d.minutes = field.minutes; d.backpackPercent = field.backpackPercent
+                        d.returnMethod = field.returnMethod; d.travel = field.travel
+                        field = d
+                    }
+                    .buttonStyle(QuietButtonStyle())
+                }
             }
         }
     }
@@ -125,25 +131,31 @@ struct FieldRow: View {
     /// A 3 by 3 picture of the field as it looks when you arrive. Tap where the sprinkler goes; the star marks the best
     /// spot for this field (Natro's own pick for its route).
     private var spotPicker: some View {
-        HStack(alignment: .center, spacing: Theme.s3) {
-            VStack(spacing: 3) {
+        HStack(alignment: .center, spacing: Theme.s2) {
+            Text("Sprinkler spot").font(Theme.body).foregroundStyle(Theme.resin).lineLimit(1)
+            VStack(spacing: 2) {
                 ForEach(Self.spotGrid, id: \.self) { row in
-                    HStack(spacing: 3) {
+                    HStack(spacing: 2) {
                         ForEach(row, id: \.self) { spot in
                             let chosen = field.sprinklerLocation == spot
                             Button { field.sprinklerLocation = spot } label: {
-                                ZStack {
-                                    RoundedRectangle(cornerRadius: 4).fill(chosen ? Theme.honeyText : Theme.plank)
-                                    if spot == bestSpot { Image(systemName: "star.fill").font(.system(size: 8)).foregroundStyle(chosen ? Theme.shed : Theme.honeyText) }
-                                }
-                                .frame(width: 26, height: 20)
+                                RoundedRectangle(cornerRadius: 4).fill(chosen ? Theme.honeyText : Theme.plank)
+                                    .frame(width: 24, height: 24)
+                                    .overlay {
+                                        // Resizable so the drawn star, not the font's line box, is what gets centred.
+                                        if spot == bestSpot {
+                                            Image(systemName: "star.fill").resizable().scaledToFit().frame(width: 10, height: 10)
+                                                .foregroundStyle(chosen ? Theme.shed : Theme.honeyText)
+                                        }
+                                    }
+                                    .contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain).help(spot.capitalized + (spot == bestSpot ? " (best for this field)" : ""))
+                            .buttonStyle(.plain).accessibilityLabel("Sprinkler " + spot).help(spot.capitalized + (spot == bestSpot ? " (best for this field)" : ""))
                         }
                     }
                 }
             }
-            .padding(5).background(RoundedRectangle(cornerRadius: 6).stroke(Theme.grain))
+            .padding(2).background(RoundedRectangle(cornerRadius: 6).stroke(Theme.edge))
             VStack(alignment: .leading, spacing: Theme.s1) {
                 Text(field.sprinklerLocation.capitalized).font(Theme.body).foregroundStyle(Theme.wax)
                 if field.sprinklerLocation != bestSpot {

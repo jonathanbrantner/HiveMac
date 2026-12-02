@@ -8,9 +8,9 @@ struct AddButton: View {
 
     /// Fields by flower colour, the same groups the field boosters use (Red HQ, Blue HQ, Mountain Top for white).
     private static let groups: [(title: String, color: Color, fields: [String])] = [
-        ("White", Color(red: 0.93, green: 0.91, blue: 0.84), ["sunflower", "dandelion", "clover", "spider", "pineapple", "cactus", "pumpkin", "coconut", "mountain top"]),
-        ("Red", Color(red: 0.94, green: 0.42, blue: 0.36), ["mushroom", "strawberry", "rose", "pepper"]),
-        ("Blue", Color(red: 0.45, green: 0.66, blue: 0.96), ["blue flower", "bamboo", "pine tree", "stump"]),
+        ("White", Theme.flowerWhite, ["sunflower", "dandelion", "clover", "spider", "pineapple", "cactus", "pumpkin", "coconut", "mountain top"]),
+        ("Red", Theme.flowerRed, ["mushroom", "strawberry", "rose", "pepper"]),
+        ("Blue", Theme.flowerBlue, ["blue flower", "bamboo", "pine tree", "stump"]),
     ]
 
     private let columns = Array(repeating: GridItem(.fixed(104), spacing: Theme.s2), count: 3)
@@ -23,7 +23,7 @@ struct AddButton: View {
                     HStack(alignment: .top, spacing: Theme.s4) {
                         ForEach(Self.groups, id: \.title) { g in
                             VStack(alignment: .leading, spacing: Theme.s2) {
-                                HStack(spacing: 6) {
+                                HStack(spacing: Theme.s2) {
                                     Circle().fill(g.color).frame(width: 9, height: 9)
                                     Text(g.title).font(Theme.caption).foregroundStyle(Theme.resin)
                                 }

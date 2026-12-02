@@ -139,3 +139,22 @@ final class RoundEstimateTests: XCTestCase {
         XCTAssertEqual(memory.estimatedMinutes, 0)
     }
 }
+
+final class LogPolicyTests: XCTestCase {
+    private func store(_ values: [String: Any]) -> ConfigStore { ConfigStore(defaults: ["app": values], url: nil) }
+
+    func testLoggingIsOnByDefault() {
+        XCTAssertTrue(LogPolicy.isEnabled(store([:])))
+    }
+
+    func testTheSwitchWinsOverTheOlderLogFileSetting() {
+        XCTAssertFalse(LogPolicy.isEnabled(store(["log_enabled": false])))
+        XCTAssertTrue(LogPolicy.isEnabled(store(["log_enabled": true, "log_mode": "off"])))
+    }
+
+    func testAnOlderOffLogFileSettingStillTurnsLoggingOff() {
+        XCTAssertFalse(LogPolicy.isEnabled(store(["log_mode": "off"])))
+        XCTAssertEqual(LogPolicy.fileMode(store(["log_mode": "off"])), "capped")
+        XCTAssertEqual(LogPolicy.fileMode(store(["log_mode": "all"])), "all")
+    }
+}

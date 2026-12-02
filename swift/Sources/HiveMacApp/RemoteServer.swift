@@ -120,7 +120,7 @@ final class RemoteServer {
     async function a(x){try{await api(x,'POST')}catch(e){}setTimeout(r,300)}
     async function r(){try{const s=await api('status');s_.textContent=s.state;d.textContent=s.detail||'';b.textContent=(s.backpack==null?'n/a':s.backpack+'%');f.textContent=s.field||'-';
     c.textContent=s.cycles;v.textContent=s.converts;x.textContent=s.deaths;P=s.paused?'resume':'pause';p.textContent=s.paused?'Resume':'Pause';
-    l.textContent=(await api('log')).lines.join('\\n')}catch(e){d.textContent='offline'}}
+    l.textContent=s.logging===false?'Logging is off in HiveMac.':(await api('log')).lines.join('\\n')}catch(e){d.textContent='offline'}}
     const s_=document.getElementById('s'),d=document.getElementById('d'),b=document.getElementById('b'),f=document.getElementById('f'),c=document.getElementById('c'),v=document.getElementById('v'),x=document.getElementById('x'),p=document.getElementById('p'),l=document.getElementById('l');
     r();setInterval(r,2000)
     </script></body></html>

@@ -17,20 +17,21 @@ struct AllFieldsButton: View {
     }
 
     var body: some View {
-        Button("All") { open.toggle() }
-            .buttonStyle(QuietButtonStyle()).help("Set every field at once")
+        Button { open.toggle() } label: { Image(systemName: "slider.horizontal.3") }
+            .buttonStyle(IconButtonStyle()).help("Set every field at once")
+            .accessibilityLabel("Set every field at once")
             .popover(isPresented: $open, arrowEdge: .bottom) {
                 VStack(alignment: .leading, spacing: Theme.s2) {
-                    row("Minutes") { TextField("", value: num("fields.minutes", 10), format: .number).fieldStyle(width: 64) }
+                    row("Minutes") { TextField("", value: num("fields.minutes", 10), format: .number).fieldStyle(width: 64, label: "Minutes") }
                     row("Pattern size") {
                         Choice(options: [("xs", "Tiny"), ("s", "Small"), ("m", "Medium"), ("l", "Large"), ("xl", "Huge")], selection: str("fields.size", "m"), width: 110)
                     }
-                    row("Pattern repeats") { TextField("", value: int("fields.width", 4), format: .number).fieldStyle(width: 64) }
+                    row("Pattern repeats") { TextField("", value: int("fields.width", 4), format: .number).fieldStyle(width: 64, label: "Pattern repeats") }
                     row("Back to hive") {
                         Choice(options: [("walk", "Walk back"), ("reset", "Respawn")], selection: str("fields.return", "walk"), width: 110)
                     }
                     Button("Apply to all fields") { model.applyFieldDefaultsToAll(); open = false }
-                        .buttonStyle(HoneyButtonStyle()).padding(.top, Theme.s2)
+                        .buttonStyle(QuietButtonStyle()).padding(.top, Theme.s2)
                 }
                 .padding(Theme.s4).background(Theme.shed)
             }

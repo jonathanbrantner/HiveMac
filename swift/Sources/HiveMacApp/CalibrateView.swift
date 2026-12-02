@@ -2,53 +2,87 @@ import SwiftUI
 import HiveMacCore
 import HiveMacPlatform
 
-/// Roblox detection and what HiveMac reads from it right now.
-struct RobloxSection: View {
+/// Calibrate: find the Roblox window and show what HiveMac reads from it right now.
+struct CalibratePane: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-                SectionTitle("Roblox")
-                HStack(spacing: Theme.s3) {
-                    HexDot(color: model.live.windowFound ? Theme.leaf : Theme.ember)
-                    Text(model.live.windowText).font(Theme.body).foregroundStyle(Theme.wax)
-                    Spacer()
-                    Button("Detect Roblox") { model.detectRoblox() }.buttonStyle(HoneyButtonStyle())
-                }
-                .frame(minHeight: Theme.rowHeight)
+            RobloxSection()
+            SettingCell(label: "Roblox window") {
+                Choice(options: [("windowed", "Windowed"), ("fullscreen", "Full screen")], selection: model.strBinding("game.window_mode", "windowed"), width: 112)
+            }
+            .padding(.top, Theme.s2)
+        }
+    }
+}
+
+/// Detect Roblox on one line; what it reads from the window in a second line and a fold for the bar picture.
+struct RobloxSection: View {
+    @EnvironmentObject var model: AppModel
+    @State private var showBar = ProcessInfo.processInfo.environment["HIVEMAC_OPEN"] != nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle("Roblox")
+            HStack(spacing: Theme.s3) {
+                HexDot(color: model.live.windowFound ? Theme.leaf : Theme.ember)
+                Text(model.live.windowText).font(Theme.body).foregroundStyle(Theme.wax)
+                Spacer(minLength: Theme.s2)
+                Button("Detect Roblox") { model.detectRoblox() }.buttonStyle(QuietButtonStyle())
+                    .help("Open Roblox, stand in your hive, then press Detect")
+            }
+            .frame(minHeight: Theme.rowHeight)
+            if !model.live.windowFound {
                 Text("Open Roblox, stand in your hive, press Detect.")
                     .font(Theme.caption).foregroundStyle(Theme.dust).fixedSize(horizontal: false, vertical: true)
-
-                if model.live.calibrated {
-                    HStack(spacing: Theme.s4) {
+            }
+            if model.live.calibrated {
+                Flow(spacing: Theme.s4, lineSpacing: Theme.s1) {
+                    HStack(spacing: Theme.s2) {
                         Text("Backpack").font(Theme.body).foregroundStyle(Theme.resin)
                         Text(model.live.backpack.map { "\($0) percent" } ?? "not readable").font(Theme.figure).foregroundStyle(Theme.wax)
-                        Text("Should follow the bar.").font(Theme.caption).foregroundStyle(Theme.dust)
-                        Spacer()
-                    }
-                    .padding(.top, Theme.s3)
-                    HStack(spacing: Theme.s4) {
+                    }.help("Should follow the bar")
+                    HStack(spacing: Theme.s2) {
                         Text("At the hive").font(Theme.body).foregroundStyle(Theme.resin)
                         Text(model.live.hivePrompt.map { $0 ? "yes" : "no" } ?? "unknown").font(Theme.figure).foregroundStyle(Theme.wax)
                         if let t = model.live.hiveText, !t.isEmpty { Text("reads: \(t)").font(Theme.caption).foregroundStyle(Theme.dust).lineLimit(1) }
-                        Spacer()
                     }
-                    .padding(.top, Theme.s1)
-                    if let data = model.live.barPNG, let img = NSImage(data: data) {
+                }
+                .padding(.vertical, Theme.s1)
+                if let data = model.live.barPNG, let img = NSImage(data: data) {
+                    Fold(title: "What it reads from the bar", tint: Theme.resin, isOpen: $showBar) {
                         VStack(alignment: .leading, spacing: Theme.s1) {
                             Text(model.live.barText.map { "It reads: \($0)" } ?? "It could not read numbers here, so it falls back to the fill colour. The whole Pollen bar should be in this picture.").font(Theme.caption).foregroundStyle(Theme.dust)
                             Image(nsImage: img).interpolation(.none).resizable().scaledToFit()
+                                .accessibilityLabel("The Pollen bar as HiveMac sees it")
                                 .frame(maxWidth: 360, maxHeight: 60, alignment: .leading)
                                 .overlay(RoundedRectangle(cornerRadius: 2).stroke(Theme.grain, lineWidth: 1))
                         }
-                        .padding(.top, Theme.s2)
                     }
                 }
-
             }
+        }
         .onAppear { model.refreshLive() }
     }
+}
 
+/// Recording walks and picking pictures ship ready in HiveMac. Changing them can break reading the screen or walking.
+struct DangerPane: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: Theme.s2) {
+                Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11))
+                Text("Not recommended to change").font(Theme.serif(15))
+            }
+            .foregroundStyle(Theme.ember).padding(.top, Theme.s4 + Theme.s1)
+            Text("Walks and pictures come with HiveMac and work for most people. Only change them if something does not work, and take a snapshot first.")
+                .font(Theme.caption).foregroundStyle(Theme.dust).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Theme.s1)
+            RecordWalkSection()
+            PicturesSection()
+        }
+    }
 }
 
 struct PermissionRow: View {
@@ -60,15 +94,18 @@ struct PermissionRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.s3) {
             HexDot(color: ok ? Theme.leaf : Theme.ember)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(Theme.bodyStrong).foregroundStyle(Theme.wax)
-                Text(ok ? "On" : why).font(Theme.caption).foregroundStyle(ok ? Theme.dust : Theme.resin).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: Theme.s2) {
+                    Text(title).font(Theme.bodyStrong).foregroundStyle(Theme.wax)
+                    if ok { Text("On").font(Theme.caption).foregroundStyle(Theme.dust) }
+                }
+                if !ok { Text(why).font(Theme.caption).foregroundStyle(Theme.resin).fixedSize(horizontal: false, vertical: true) }
             }
             Spacer()
             Button(ok ? "Open" : "Turn on") { if !ok { Permissions.request(pane) }; Permissions.openSettings(pane) }
                 .buttonStyle(QuietButtonStyle()).help("Open this page in System Settings")
         }
-        .frame(minHeight: Theme.rowHeight + 8)
+        .frame(minHeight: Theme.rowHeight)
     }
 }
 
@@ -83,13 +120,13 @@ struct RecordWalkSection: View {
             SectionTitle("Record a walk")
             Text("Only if Natro's walk is wrong for you. Your walk replaces it for that field.").font(Theme.caption).foregroundStyle(Theme.dust)
                 .padding(.bottom, Theme.s2)
-            HStack(spacing: Theme.s2) {
+            Flow(spacing: Theme.s2, lineSpacing: Theme.s2) {
                 Choice(options: [("to_field", "To the field"), ("to_hive", "Back to the hive")], selection: $kind, width: 140).disabled(model.recording)
                 Choice(options: FieldDefaults.order.map { ($0, $0.capitalized) }, selection: $field, width: 140).disabled(model.recording)
                 if model.recording {
                     Button("Stop") { model.toggleRecording(kind: kind, field: field) }.buttonStyle(QuietButtonStyle(tint: Theme.ember))
                 } else {
-                    Button("Record") { model.toggleRecording(kind: kind, field: field) }.buttonStyle(HoneyButtonStyle())
+                    Button("Record") { model.toggleRecording(kind: kind, field: field) }.buttonStyle(QuietButtonStyle())
                 }
                 Button("Remove mine") { model.removeUserWalk(kind: kind, field: field) }.buttonStyle(QuietButtonStyle()).disabled(model.recording)
             }
@@ -118,7 +155,7 @@ struct PicturesSection: View {
                 .padding(.bottom, Theme.s2)
             ForEach(PictureKind.allCases) { k in
                 HStack(spacing: Theme.s3) {
-                    Text(k.title).font(Theme.body).foregroundStyle(Theme.wax).frame(width: 110, alignment: .leading)
+                    Text(k.title).font(Theme.body).foregroundStyle(Theme.wax).frame(width: 150, alignment: .leading).lineLimit(1)
                     if let s = size(k) {
                         HexDot(color: Theme.leaf); Text("Saved, \(s)").font(Theme.caption).foregroundStyle(Theme.leaf)
                     } else {
@@ -130,7 +167,7 @@ struct PicturesSection: View {
                     }
                     Button(size(k) == nil ? "Pick" : "Pick again") { sheet = k }.buttonStyle(QuietButtonStyle())
                 }
-                .frame(minHeight: Theme.rowHeight)
+                .frame(minHeight: 32)
             }
             if let m = model.calibMessage {
                 Text(m).font(Theme.caption).foregroundStyle(Theme.resin).padding(.top, Theme.s2)

@@ -16,6 +16,7 @@ final class ReportingSensors: Sensors {
     func backpackUnreadableStreak() -> Int { inner.backpackUnreadableStreak() }
     func resetBackpackFilter() { inner.resetBackpackFilter() }
     func healthGrey() -> Bool { practice ? false : inner.healthGrey() }
+    func healthPixelInfo() -> String { inner.healthPixelInfo() }
     func hivePromptVisible() -> Bool? { practice ? nil : inner.hivePromptVisible() }
     func hiveViewVisible() -> Bool? { practice ? nil : inner.hiveViewVisible() }
     func honeyRunning() -> Bool? { practice ? nil : inner.honeyRunning() }
@@ -66,8 +67,8 @@ final class AppModel: ObservableObject {
     private let sleepBlocker = SleepBlocker()
     /// Set by the route test: run this pickup route this many times from the hive, instead of the profile.
     var pendingRouteTest: (name: String, times: Int, variant: String, prefix: Int?)?
-    /// Bumped by the Collapse button; every step row folds itself shut when it changes.
-    @Published var collapseTick = 0
+    /// Set by the fold button: true opens every step row, false folds them all shut.
+    @Published var foldOpen = false
     @Published var paused = false
     @Published var runtimeSeconds = 0
     @Published var stats = LoopStats()
@@ -98,6 +99,9 @@ final class AppModel: ObservableObject {
     @Published var stopKeyMessage: String?
     var capturingStopKey = false
     @Published var settingsVersion = 0
+    /// Which tab and which Settings pane are showing. The gear sets both to land on Settings, App.
+    @Published var tab: Tab = Tab(rawValue: (ProcessInfo.processInfo.environment["HIVEMAC_TAB"] ?? "").capitalized) ?? .fields
+    @Published var settingsPane: SettingsPane = SettingsPane(rawValue: (ProcessInfo.processInfo.environment["HIVEMAC_PANE"] ?? "").capitalized) ?? .run
 
     // MARK: Engine
     let dirs: AppDirs
@@ -129,7 +133,7 @@ final class AppModel: ObservableObject {
         refreshRuns()
         mobTimers = MobTimers.load(dirs.data.appendingPathComponent("mob_timers.json"))
         if store.bool("remote.enabled", false) && ProcessInfo.processInfo.environment["HIVEMAC_DEMO"] == nil { DispatchQueue.main.async { self.setRemote(true) } }
-        logFile = AppModel.openLog(dirs.logs.appendingPathComponent("hivemac.log"))
+        if LogPolicy.isEnabled(store) { logFile = AppModel.openLog(dirs.logs.appendingPathComponent("hivemac.log")) }
         stopKeyName = store.string("app.emergency_stop_key", "f9")
         hotKey.onPress = { [weak self] in self?.stop("stop key pressed") }
         if case .failure = KeyCodes.validateStopKey(stopKeyName) { setStopKey("f9") }
@@ -174,16 +178,34 @@ final class AppModel: ObservableObject {
     }
 
     // MARK: Log
+    /// The "Keep a log" switch. Off means no new line is kept, in the Log tab or in the log file.
+    var logEnabled: Bool { LogPolicy.isEnabled(store) }
+
+    /// Turns log recording on or off. The switch itself is the last thing recorded when it goes off and the first when it goes on.
+    func setLogging(_ on: Bool) {
+        if on == logEnabled { return }
+        if on {
+            set(LogPolicy.enabledKey, true)
+            append("Logging turned on")
+        } else {
+            append("Logging turned off")
+            set(LogPolicy.enabledKey, false)
+            try? logFile?.close(); logFile = nil
+            if tab == .log { tab = .settings }       // the Log tab is hidden while logging is off
+        }
+    }
+
+    /// Every log line goes through here (the Log tab, the log file and the phone page read what it keeps).
     func append(_ line: String) {
+        guard logEnabled else { return }
         let stamp = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .medium)
         let text = "\(stamp)  \(line)"
         log.append(text)
         if log.count > 400 { log.removeFirst(log.count - 400) }
-        let mode = store.string("app.log_mode", "capped")
-        guard mode != "off" else { return }
+        if logFile == nil { logFile = AppModel.openLog(dirs.logs.appendingPathComponent("hivemac.log")) }
         logFile?.write(Data((text + "\n").utf8))
         logWrites += 1
-        if mode == "capped", logWrites % 50 == 0 { trimLog(maxBytes: 2_000_000) }
+        if LogPolicy.fileMode(store) == "capped", logWrites % 50 == 0 { trimLog(maxBytes: 2_000_000) }
     }
 
     /// Keeps the log file under `maxBytes`: when it grows past that, only the newest half is kept.
